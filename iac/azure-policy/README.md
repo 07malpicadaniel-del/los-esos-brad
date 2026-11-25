@@ -1,31 +1,31 @@
-# Asignaciones de Azure Policy
+# Policy-as-Code declarativo (ISO/IEC 27001:2022 y NIST SP 800-53 Rev. 5)
 
-El módulo asigna dos iniciativas integradas al mismo ámbito de Azure público. El identificador ARM completo que facilita el arquitecto selecciona un grupo existente o toda una suscripción de pruebas. La suscripción del proveedor se deduce del mismo identificador.
+Este módulo Terraform conserva la definición declarativa *Policy-as-Code* de las dos iniciativas integradas de cumplimiento normativo. Dado que el laboratorio opera **100% local y aislado (air-gapped)** sin suscripción cloud activa ni Azure Arc, este módulo se valida **offline** con `terraform test` (`mock_provider "azurerm"`), mientras que la auditoría efectiva sobre Windows Server 2019 se ejecuta localmente mediante [`iac/compliance-local/Auditar-Politicas.ps1`](../compliance-local/Auditar-Politicas.ps1).
 
 | Iniciativa oficial | Identificador de definición |
 | --- | --- |
 | [ISO/IEC 27001 2022](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policySetDefinitions/Regulatory%20Compliance/ISO_IEC_27001_2022.json) | `5e4ff661-23bf-42fa-8e3a-309a55091cc7` |
 | [NIST SP 800-53 Rev. 5](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policySetDefinitions/Regulatory%20Compliance/NIST_SP_800-53_R5.json) | `179d1daa-458f-4e47-8086-2a68d0d6c38f` |
 
-Las asignaciones usan `enforce = false` (DoNotEnforce) para observar la evaluación inicial. Cada asignación recibe una identidad administrada de sistema en la región elegida. El módulo no otorga roles de remediación. Las políticas aplicables dependen del tipo de recurso, de la conectividad y, cuando corresponda, del agente o extensión de configuración de máquina.
+Las asignaciones usan `enforce = false` (`DoNotEnforce`) y una identidad administrada `SystemAssigned` sin otorgar roles de remediación automática.
 
-## Revisar en una suscripción de prueba
+## Validación offline en laboratorio 100% local (sin credenciales cloud)
 
-Se necesita Terraform 1.6 o posterior de la rama 1.x, autenticación de Azure CLI en el tenant del laboratorio y permisos para leer definiciones y administrar las asignaciones en el ámbito elegido. La suscripción debe tener disponible Microsoft.Authorization. Ejecutar desde este directorio en PowerShell. Conservar el archivo de bloqueo del proveedor en Git.
+Se requiere Terraform `>= 1.6, < 2.0`. Conservar el archivo `.terraform.lock.hcl` en Git.
 
-```powershell
-az login
-$env:TF_VAR_scope_id = Read-Host 'ID ARM del grupo de recursos de pruebas o de la suscripción de pruebas'
-$env:TF_VAR_location = Read-Host 'Región corta de Azure permitida para la identidad'
-terraform init
+```bash
+cd iac/azure-policy
 terraform fmt -check
-terraform validate
-terraform plan -out=revision.tfplan
-terraform show revision.tfplan
+terraform test
 ```
 
-En un ámbito nuevo, revisar que el plan proponga dos altas, los dos IDs anteriores, el grupo o suscripción elegidos y el modo de evaluación. Revisar previamente si ya hay asignaciones con esos nombres en el ámbito. Una vez aprobado el plan del laboratorio, el arquitecto puede ejecutar `terraform apply revision.tfplan` y consultar `terraform output assignment_ids`.
+La suite [`tests/policy_offline.tftest.hcl`](tests/policy_offline.tftest.hcl) utiliza `mock_provider "azurerm" {}` para comprobar offline:
+1. Asignación de ambas iniciativas (`ISO/IEC 27001 2022` y `NIST SP 800-53 Rev. 5`) sobre un grupo de recursos en modo `enforce = false`.
+2. Asignación equivalente a nivel de suscripción con `SystemAssigned`.
+3. Validación estricta de `scope_id`, rechazando rutas de subrecursos o formatos inválidos.
 
-Para obtener la evidencia 13, comprobar en **Azure Policy → Cumplimiento** la hora de evaluación, el ámbito, los recursos aplicables y los controles pendientes o no aplicables. Para incluir la VM local debe existir en el ámbito un recurso de Azure Arc conectado durante la ventana de evaluación. Con un grupo vacío o una evaluación pendiente, registrar esa condición. Para la evidencia 14, documentar las remediaciones reales, repetir la evaluación y comparar el mismo conjunto de recursos. El porcentaje de Policy mide las políticas evaluadas en ese ámbito.
+Esta salida junto con la ejecución inicial de `Auditar-Politicas.ps1` conforma la evidencia `evidencias/13_auditoria_local_inicial.png`.
 
-Las definiciones integradas pueden evolucionar aunque AzureRM permanezca fijado. Registrar la versión evaluada de cada iniciativa con ambas capturas. Proteger el estado y el plan local, que pueden incluir identificadores del tenant.
+## Referencia opcional (despliegue en suscripción cloud)
+
+Si en el futuro se dispusiera de una suscripción de pruebas con permisos sobre `Microsoft.Authorization`, el mismo módulo admite `az login`, definición de `TF_VAR_scope_id` y `TF_VAR_location`, y flujo estándar `terraform init && terraform validate && terraform plan -out=revision.tfplan`.
