@@ -1,0 +1,198 @@
+[
+  {
+    "id": "C01",
+    "control": "Autenticación JWT y almacenamiento de contraseñas con bcryptjs",
+    "entrega": "Fase 2 · implementado",
+    "iso27001": "A.8.5, A.5.17",
+    "nist80053": "IA-2, IA-5",
+    "hipaa": "§164.312(d), §164.308(a)(5)(ii)(D)",
+    "lfpdppp": "Arts. 18 y 20",
+    "criterio": "Inspeccionar hashes bcryptjs en datos ficticios y probar token ausente (401), inválido (401) y válido (200).",
+    "evidencias": [
+      "evidencias/04_postman_jwt_v2.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C02",
+    "control": "Autorización por rol y titular del expediente (owner_user_id)",
+    "entrega": "Fase 2 · implementado",
+    "iso27001": "A.5.15, A.8.3",
+    "nist80053": "AC-3, AC-6",
+    "hipaa": "§164.312(a)(1), §164.308(a)(4)(i)",
+    "lfpdppp": "Arts. 18 y 20",
+    "criterio": "Contrastar brecha en v1-baseline y verificar 200 al expediente propio vs. 403 al expediente ajeno en v2-hardened.",
+    "evidencias": [
+      "evidencias/03_burp_sqli_idor_v1.png",
+      "evidencias/04_postman_jwt_v2.png",
+      "evidencias/05_burp_retest_v2.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C03",
+    "control": "Consultas SQL estrictamente parametrizadas",
+    "entrega": "Fase 2 · implementado",
+    "iso27001": "A.8.26, A.8.28",
+    "nist80053": "SI-10, SA-11",
+    "hipaa": "§164.306(a)(2), §164.312(c)(1) · apoyo indirecto",
+    "lfpdppp": "Art. 18",
+    "criterio": "Revisar enlace de parámetros y comprobar que entradas con caracteres SQL especiales (' y --) no filtran registros.",
+    "evidencias": [
+      "evidencias/03_burp_sqli_idor_v1.png",
+      "evidencias/05_burp_retest_v2.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C04",
+    "control": "TLS 1.2+ de servidor con Schannel e IIS",
+    "entrega": "Fase 1 · base preparada / Fase 2 · web.config IIS",
+    "iso27001": "A.8.24, A.8.21",
+    "nist80053": "SC-8, SC-13",
+    "hipaa": "§164.312(e)(1), §164.312(e)(2)(ii)",
+    "lfpdppp": "Arts. 18 y 20",
+    "criterio": "Leer configuración de Schannel. Con IIS y certificado válidos, comprobar redirección HTTPS, TLS 1.2 y rechazo de TLS anterior.",
+    "evidencias": [
+      "evidencias/02_linea_base_windows.png",
+      "evidencias/04_postman_jwt_v2.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C05",
+    "control": "Red aislada 100% local y firewall de host para SMB y HTTPS",
+    "entrega": "Fase 1 · firewall preparado",
+    "iso27001": "A.8.20, A.8.22",
+    "nist80053": "SC-7, CM-7",
+    "hipaa": "§164.312(a)(1), §164.306(a)(2) · apoyo",
+    "lfpdppp": "Art. 18",
+    "criterio": "Contrastar TCP/445 permitido (preservando SYSVOL) y denegado desde orígenes distintos, reglas IPv6 y aislamiento 192.168.56.0/24.",
+    "evidencias": [
+      "evidencias/01_topologia_aislada.png",
+      "evidencias/02_linea_base_windows.png",
+      "evidencias/06_estado_smb.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C06",
+    "control": "Auditoría avanzada del registro de Seguridad",
+    "entrega": "Fase 1 · código preparado",
+    "iso27001": "A.8.15",
+    "nist80053": "AU-2, AU-12",
+    "hipaa": "§164.312(b)",
+    "lfpdppp": "Art. 18",
+    "criterio": "Leer la política efectiva y verificar eventos de inicio de sesión de prueba con éxito y error.",
+    "evidencias": [
+      "evidencias/02_linea_base_windows.png",
+      "evidencias/07_alerta_soc.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C07",
+    "control": "Configuración reproducible del servidor y directorio de prueba",
+    "entrega": "Fase 1 · código preparado",
+    "iso27001": "A.8.9",
+    "nist80053": "CM-2, CM-6",
+    "hipaa": "§164.308(a)(1)(ii)(B) · apoyo",
+    "lfpdppp": "Art. 18",
+    "criterio": "Reaplicar Harden-Server2019.ps1 con los mismos parámetros y comparar reglas, registros y C:\\Clinica\\Expedientes_Test.",
+    "evidencias": [
+      "evidencias/02_linea_base_windows.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C08",
+    "control": "Auditoría local de cumplimiento (Auditar-Politicas.ps1) y Policy-as-Code offline (terraform test)",
+    "entrega": "Fase 1 · ajustado 100% local",
+    "iso27001": "A.5.36, A.8.9",
+    "nist80053": "CA-7, CM-6",
+    "hipaa": "§164.308(a)(8) · apoyo a evaluación",
+    "lfpdppp": "Art. 18",
+    "criterio": "Ejecutar Auditar-Politicas.ps1 antes y después del hardening (reporte JSON/CSV) y validar iac/azure-policy/ offline con terraform test (mock provider).",
+    "evidencias": [
+      "evidencias/13_auditoria_local_inicial.png",
+      "evidencias/14_auditoria_local_post_hardening.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C09",
+    "control": "Detección y correlación con Snort y ELK",
+    "entrega": "Fase 3 · previsto",
+    "iso27001": "A.8.15, A.8.16",
+    "nist80053": "AU-6, SI-4",
+    "hipaa": "§164.312(b), §164.308(a)(1)(ii)(D)",
+    "lfpdppp": "Art. 18",
+    "criterio": "Correlacionar una alerta real del sensor con hora, origen y evento de host o aplicación.",
+    "evidencias": [
+      "evidencias/06_estado_smb.png",
+      "evidencias/07_alerta_soc.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C10",
+    "control": "Contención de red y revocación de cuentas de AD",
+    "entrega": "Fase 3 · previsto",
+    "iso27001": "A.5.18, A.5.26",
+    "nist80053": "AC-2, IR-4",
+    "hipaa": "§164.308(a)(6)(ii)",
+    "lfpdppp": "Art. 18. Art. 19 si procede notificar",
+    "criterio": "Comprobar estado de NIC, reglas, cuentas y horas. Registrar aparte la decisión de notificación.",
+    "evidencias": [
+      "evidencias/10_contencion_red.png",
+      "evidencias/11_contencion_ad.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C11",
+    "control": "Respaldo local aislado y restauración con Veeam",
+    "entrega": "Fase 3 · previsto",
+    "iso27001": "A.8.13",
+    "nist80053": "CP-9, CP-10",
+    "hipaa": "§164.308(a)(7)(ii)(A) y (B)",
+    "lfpdppp": "Art. 18",
+    "criterio": "Vincular la restauración real a un punto de respaldo anterior al ejercicio.",
+    "evidencias": [
+      "evidencias/08_respaldo_baseline.png",
+      "evidencias/12_restauracion_integridad.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C12",
+    "control": "Verificación de integridad con manifiesto SHA-256",
+    "entrega": "Fase 3 · previsto",
+    "iso27001": "A.8.13, A.8.24",
+    "nist80053": "SI-7, CP-9(1)",
+    "hipaa": "§164.312(c)(1), §164.312(c)(2)",
+    "lfpdppp": "Art. 18",
+    "criterio": "Comparar restauración con manifiesto protegido y registrar coincidentes, ausentes, extras y diferencias.",
+    "evidencias": [
+      "evidencias/08_respaldo_baseline.png",
+      "evidencias/12_restauracion_integridad.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  },
+  {
+    "id": "C13",
+    "control": "Señuelo D3-DF y activación de respuesta mediante Test-CanaryTrigger.ps1",
+    "entrega": "Fase 3 · previsto",
+    "iso27001": "A.8.16, A.5.25",
+    "nist80053": "SI-4, IR-4(1)",
+    "hipaa": "§164.308(a)(6)(ii) · apoyo a detección y respuesta",
+    "lfpdppp": "Art. 18",
+    "criterio": "Correlacionar escritura/renombre inocuo del señuelo con Test-CanaryTrigger.ps1, alerta y contención con tiempos observados.",
+    "evidencias": [
+      "evidencias/09_senuelo_deteccion.png",
+      "evidencias/10_contencion_red.png",
+      "evidencias/11_contencion_ad.png"
+    ],
+    "resultado": "[PENDIENTE_EVIDENCIA_LAB]"
+  }
+]

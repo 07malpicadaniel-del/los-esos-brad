@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-11-25T03:56:45.488Z",
+  "total": 14,
+  "disponibles": 0,
+  "pendientes": 14,
+  "items": [
+    {
+      "id": "01",
+      "numero": "01",
+      "filename": "01_topologia_aislada.png",
+      "repoPath": "evidencias/01_topologia_aislada.png",
+      "publicUrl": "./evidencias/01_topologia_aislada.png",
+      "descripcion": "red virtual `192.168.56.0/24`, VMs, subred y aislamiento 100% local durante el ejercicio.",
+      "bloqueGuia": "Prerrequisitos — Red virtual `192.168.56.0/24` y VMs aisladas",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "02",
+      "numero": "02",
+      "filename": "02_linea_base_windows.png",
+      "repoPath": "evidencias/02_linea_base_windows.png",
+      "publicUrl": "./evidencias/02_linea_base_windows.png",
+      "descripcion": "reglas efectivas de firewall, SMB permitido y bloqueado, auditoría, Schannel TLS 1.2 y segunda ejecución idempotente.",
+      "bloqueGuia": "Bloque 3.1 — Segunda ejecución de `Harden-Server2019.ps1`, firewall, SMB y SCHANNEL",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "03",
+      "numero": "03",
+      "filename": "03_burp_sqli_idor_v1.png",
+      "repoPath": "evidencias/03_burp_sqli_idor_v1.png",
+      "publicUrl": "./evidencias/03_burp_sqli_idor_v1.png",
+      "descripcion": "observaciones autorizadas de la revisión de acceso y consultas de `v1-baseline` con registros ficticios.",
+      "bloqueGuia": "Bloque 2.3 — Brechas en `v1-baseline` (sin JWT, IDOR, búsqueda sin parametrizar)",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "04",
+      "numero": "04",
+      "filename": "04_postman_jwt_v2.png",
+      "repoPath": "evidencias/04_postman_jwt_v2.png",
+      "publicUrl": "./evidencias/04_postman_jwt_v2.png",
+      "descripcion": "estado HTTP `401` sin token, login con emisión de JWT y `200 OK` sobre un expediente permitido en `v2-hardened`.",
+      "bloqueGuia": "Bloque 3.3 — Colección Postman en `v2-hardened` (`401`, login JWT, `200` propio)",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "05",
+      "numero": "05",
+      "filename": "05_burp_retest_v2.png",
+      "repoPath": "evidencias/05_burp_retest_v2.png",
+      "publicUrl": "./evidencias/05_burp_retest_v2.png",
+      "descripcion": "denegación `403 Forbidden` a un expediente ajeno y comprobación de consulta parametrizada en `v2-hardened`.",
+      "bloqueGuia": "Bloque 3.3 — Re-test Burp en `v2-hardened` (`403` ajeno y consulta parametrizada)",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "06",
+      "numero": "06",
+      "filename": "06_estado_smb.png",
+      "repoPath": "evidencias/06_estado_smb.png",
+      "publicUrl": "./evidencias/06_estado_smb.png",
+      "descripcion": "inventario de versión, estado de SMBv1 y parches de ambos servidores.",
+      "bloqueGuia": "Bloque 2.4 — Inventario de SO, SMBv1 y parches en servidores",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "07",
+      "numero": "07",
+      "filename": "07_alerta_soc.png",
+      "repoPath": "evidencias/07_alerta_soc.png",
+      "publicUrl": "./evidencias/07_alerta_soc.png",
+      "descripcion": "alerta del sensor con regla, origen y hora correlacionables con el registro de host.",
+      "bloqueGuia": "Bloque 5.1 — Alerta en Snort (`alert_fast.log` / Kibana) correlacionada con host",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "08",
+      "numero": "08",
+      "filename": "08_respaldo_baseline.png",
+      "repoPath": "evidencias/08_respaldo_baseline.png",
+      "publicUrl": "./evidencias/08_respaldo_baseline.png",
+      "descripcion": "respaldo local anterior a la prueba y manifiesto SHA-256 del mismo conjunto de archivos.",
+      "bloqueGuia": "Bloque 4.2 — Respaldo limpio en Veeam + `Validar-Integridad.ps1 -CreateBaseline`",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "09",
+      "numero": "09",
+      "filename": "09_senuelo_deteccion.png",
+      "repoPath": "evidencias/09_senuelo_deteccion.png",
+      "publicUrl": "./evidencias/09_senuelo_deteccion.png",
+      "descripcion": "ejecución del harness inocuo `Test-CanaryTrigger.ps1` sobre el archivo señuelo, hora del evento y primera alerta.",
+      "bloqueGuia": "Bloque 5.2 — Disparo `Test-CanaryTrigger.ps1` + reporte MTTD/MTTR de `Honeytoken-Watcher.ps1`",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "10",
+      "numero": "10",
+      "filename": "10_contencion_red.png",
+      "repoPath": "evidencias/10_contencion_red.png",
+      "publicUrl": "./evidencias/10_contencion_red.png",
+      "descripcion": "estado del adaptador y reglas locales de contención de entrada y salida.",
+      "bloqueGuia": "Bloque 5.2 — Adaptador deshabilitado y reglas Firewall `Clinica-Contencion-*`",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "11",
+      "numero": "11",
+      "filename": "11_contencion_ad.png",
+      "repoPath": "evidencias/11_contencion_ad.png",
+      "publicUrl": "./evidencias/11_contencion_ad.png",
+      "descripcion": "estado de las cuentas de prueba de AD y registro de respuesta con marcas de tiempo.",
+      "bloqueGuia": "Bloque 5.2 — Cuentas AD revocadas/rotadas y log `incidente.log`",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "12",
+      "numero": "12",
+      "filename": "12_restauracion_integridad.png",
+      "repoPath": "evidencias/12_restauracion_integridad.png",
+      "publicUrl": "./evidencias/12_restauracion_integridad.png",
+      "descripcion": "restauración Veeam local, comparación SHA-256 y detalle de ausentes, extras o alterados.",
+      "bloqueGuia": "Bloque 5.3 — Restauración Veeam + `Validar-Integridad.ps1 -Verify` (100% `INTEGRO`)",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "13",
+      "numero": "13",
+      "filename": "13_auditoria_local_inicial.png",
+      "repoPath": "evidencias/13_auditoria_local_inicial.png",
+      "publicUrl": "./evidencias/13_auditoria_local_inicial.png",
+      "descripcion": "ejecución inicial de `Auditar-Politicas.ps1` (porcentaje local ISO 27001 / NIST SP 800-53) y validación offline `terraform test` (mock provider).",
+      "bloqueGuia": "Bloque 2.1–2.2 — `Auditar-Politicas.ps1` inicial + `terraform test` offline",
+      "status": "pendiente",
+      "sizeBytes": 0
+    },
+    {
+      "id": "14",
+      "numero": "14",
+      "filename": "14_auditoria_local_post_hardening.png",
+      "repoPath": "evidencias/14_auditoria_local_post_hardening.png",
+      "publicUrl": "./evidencias/14_auditoria_local_post_hardening.png",
+      "descripcion": "reevaluación local con `Auditar-Politicas.ps1` tras aplicar `Harden-Server2019.ps1` y remediaciones en el mismo host.",
+      "bloqueGuia": "Bloque 6.1 — `Auditar-Politicas.ps1` post-hardening en el mismo host",
+      "status": "pendiente",
+      "sizeBytes": 0
+    }
+  ]
+}

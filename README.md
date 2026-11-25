@@ -10,7 +10,8 @@ Laboratorio académico de LSTI2318 ejecutado en un entorno **100% local y aislad
 | [Auditoría local de políticas](iac/compliance-local/Auditar-Politicas.ps1) | Evaluación local ISO/IEC 27001:2022 y NIST SP 800-53 Rev. 5 con reporte JSON/CSV |
 | [Policy-as-Code offline](iac/azure-policy/README.md) | Definición declarativa ISO 27001 / NIST SP 800-53 validada offline con `terraform test` |
 | `api-clinica/` | Base de datos local SQL Server 2019 Express, `v1-baseline`, `v2-hardened` y QA Postman (Fase 2) |
-| `soc-defensa/`, `presentacion/` | Directorios reservados para las fases siguientes |
+| `soc-defensa/`, `presentacion/`, `scripts/` | Sensor Snort/ELK, playbooks, MITRE D3FEND, slides Marp y verificador de entregables (Fases 3–4) |
+| `web-ui/` | Interfaz web estática de exhibición y presentación ejecutiva sincronizada con el repositorio (Fase 5) |
 
 ## Revisión de Windows (100% local)
 
@@ -74,3 +75,14 @@ Guardar en `evidencias/` las capturas obtenidas por los arquitectos. Cada regist
 - [ ] `evidencias/14_auditoria_local_post_hardening.png` — reevaluación local con `Auditar-Politicas.ps1` tras aplicar `Harden-Server2019.ps1` y remediaciones en el mismo host.
 
 Estado de las 14 evidencias: `[PENDIENTE_EVIDENCIA_LAB]`. El respaldo `08_respaldo_baseline.png` debe preceder a cualquier prueba que modifique archivos en `C:\Clinica\Expedientes_Test`.
+
+## Interfaz Web de Exhibición (`web-ui/`)
+
+Aplicación estática 100% local (React + TypeScript + Vite + Tailwind CSS v4) que sincroniza automáticamente `docs/matriz_cumplimiento.csv`, `evidencias/`, `snort/local.rules`, `Auditar-Politicas.ps1` y `presentacion/slides_ejecutivas.md`:
+
+```bash
+cd web-ui
+npm install
+npm run dev    # Servidor local en http://127.0.0.1:5173 (ejecuta predev sync)
+npm run build  # Compilación TypeScript + bundle estático en web-ui/dist/
+```

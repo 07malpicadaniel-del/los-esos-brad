@@ -8,5 +8,6 @@ crash*.log
 *.log
 .env
 node_modules/
+dist/
 *.sqlite
 *.db

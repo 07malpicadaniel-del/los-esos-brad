@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SMB-01",
+    "control": "SMBv1 deshabilitado",
+    "iso27001": "A.8.20, A.8.9",
+    "nist80053": "CM-7, SC-7"
+  },
+  {
+    "id": "FW-01",
+    "control": "Firewall activo y TCP/445 restringido (SYSVOL preservado)",
+    "iso27001": "A.8.20, A.8.22",
+    "nist80053": "SC-7, CM-7"
+  },
+  {
+    "id": "TLS-01",
+    "control": "TLS 1.2+ habilitado en SCHANNEL",
+    "iso27001": "A.8.24, A.8.21",
+    "nist80053": "SC-8, SC-13"
+  },
+  {
+    "id": "AUD-01",
+    "control": "Politicas de auditoria de eventos activas",
+    "iso27001": "A.8.15",
+    "nist80053": "AU-2, AU-12"
+  },
+  {
+    "id": "FS-01",
+    "control": "Directorio C:\\Clinica\\Expedientes_Test existente",
+    "iso27001": "A.8.9, A.8.13",
+    "nist80053": "CM-2, CM-6"
+  },
+  {
+    "id": "AD-01",
+    "control": "Politica de contrasenas de Active Directory",
+    "iso27001": "A.5.17, A.8.5",
+    "nist80053": "IA-5, AC-7"
+  }
+]
