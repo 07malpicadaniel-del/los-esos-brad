@@ -1,0 +1,14 @@
+{
+  "name": "clinica-api-v1-baseline",
+  "version": "1.0.0",
+  "description": "Servicio heredado previo al hardening para comparativa QA antes/despues en laboratorio aislado.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "mssql": "^11.0.1"
+  }
+}

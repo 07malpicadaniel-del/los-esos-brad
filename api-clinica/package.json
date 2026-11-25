@@ -1,0 +1,9 @@
+{
+  "name": "clinica-api-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suite de pruebas comparativas v1-baseline vs. v2-hardened (Fase 2).",
+  "scripts": {
+    "test": "node --test tests/security-comparison.test.js"
+  }
+}

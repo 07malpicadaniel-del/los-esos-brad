@@ -1,0 +1,17 @@
+{
+  "name": "clinica-api-v2-hardened",
+  "version": "2.0.0",
+  "description": "API clinica endurecida con JWT, bcryptjs, RBAC/propietario, consultas parametrizadas, helmet y rate limiting.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mssql": "^11.0.1"
+  }
+}

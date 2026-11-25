@@ -1,0 +1,344 @@
+{
+  "info": {
+    "_postman_id": "a4f93e10-9c2d-4c8b-b1b4-2026clinica01",
+    "name": "Clinica API - Pruebas de Regresion de Seguridad (v1-baseline vs v2-hardened)",
+    "description": "Coleccion Postman v2.1 para auditar brechas heredadas en v1-baseline y validar controles JWT, RBAC/propietario y consultas parametrizadas en v2-hardened (laboratorio 100% local con datos ficticios).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "v1BaseUrl",
+      "value": "http://127.0.0.1:3001",
+      "type": "string"
+    },
+    {
+      "key": "v2BaseUrl",
+      "value": "http://127.0.0.1:3002",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pacienteUsername",
+      "value": "pac.garcia",
+      "type": "string"
+    },
+    {
+      "key": "pacientePassword",
+      "value": "PacienteLab2026!",
+      "type": "string"
+    },
+    {
+      "key": "ownPacienteId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "otherPacienteId",
+      "value": "2",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - v1-baseline (Brechas previas al hardening)",
+      "item": [
+        {
+          "name": "v1 - Acceso sin token a expediente ajeno (documenta falta de JWT e IDOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('v1-baseline responde 200 sin exigir autenticacion (brecha documentada)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('v1-baseline expone expediente ajeno sin verificar propietario', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.version).to.eql('v1-baseline');",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "  pm.expect(body.data.id).to.eql(Number(pm.collectionVariables.get('otherPacienteId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{v1BaseUrl}}/api/pacientes/{{otherPacienteId}}",
+              "host": [
+                "{{v1BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes",
+                "{{otherPacienteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "v1 - Busqueda con caracteres SQL especiales (documenta falta de parametrizacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('v1-baseline responde 200 y filtra multiples registros ante entrada SQL especial', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.data.length).to.be.above(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{v1BaseUrl}}/api/pacientes?q=' OR '1'='1",
+              "host": [
+                "{{v1BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "' OR '1'='1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - v2-hardened (Controles de seguridad)",
+      "item": [
+        {
+          "name": "v2 - Rechazo 401 sin JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('v2-hardened rechaza con 401 Unauthorized cuando falta el JWT', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('v2-hardened incluye cabeceras de seguridad Helmet', function () {",
+                  "  pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');",
+                  "  pm.expect(pm.response.headers.has('X-Powered-By')).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{v2BaseUrl}}/api/pacientes/{{ownPacienteId}}",
+              "host": [
+                "{{v2BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes",
+                "{{ownPacienteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "v2 - Login valido (bcryptjs) y guardado automatico de jwtToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login valido responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Emite JWT con expiracion 15m y guarda jwtToken en variables de coleccion', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.expiresIn).to.eql('15m');",
+                  "  pm.expect(body.user.role).to.eql('paciente');",
+                  "  pm.collectionVariables.set('jwtToken', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{pacienteUsername}}\",\n  \"password\": \"{{pacientePassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{v2BaseUrl}}/api/auth/login",
+              "host": [
+                "{{v2BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "v2 - Acceso 200 OK al expediente autorizado del titular",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Acceso al expediente propio responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El expediente devuelto corresponde al titular autenticado', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.version).to.eql('v2-hardened');",
+                  "  pm.expect(body.data.id).to.eql(Number(pm.collectionVariables.get('ownPacienteId')));",
+                  "  pm.expect(body.data.owner_user_id).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{v2BaseUrl}}/api/pacientes/{{ownPacienteId}}",
+              "host": [
+                "{{v2BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes",
+                "{{ownPacienteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "v2 - Bloqueo 403 Forbidden al solicitar expediente de otro usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Intentar consultar expediente ajeno responde 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('No filtra datos del expediente ajeno', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property('data');",
+                  "  pm.expect(body.error).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{v2BaseUrl}}/api/pacientes/{{otherPacienteId}}",
+              "host": [
+                "{{v2BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes",
+                "{{otherPacienteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "v2 - Manejo seguro de caracteres SQL especiales sin fuga de registros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta parametrizada responde 200 OK sin error SQL', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No filtra ningun registro ante payload con comillas y comentarios SQL', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.data.length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{v2BaseUrl}}/api/pacientes?q=' OR '1'='1 --",
+              "host": [
+                "{{v2BaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pacientes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "' OR '1'='1 --"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
