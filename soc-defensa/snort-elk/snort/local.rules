@@ -1,0 +1,20 @@
+# ==============================================================================
+# Reglas IDS locales (Snort) - Laboratorio 100% local y aislado (192.168.56.0/24)
+# Proyecto academico LSTI2318 - Uso estrictamente defensivo y de telemetria SOC
+# ==============================================================================
+
+# SID 1000001: Patrones de inyeccion SQL en trafico HTTP hacia /api/pacientes
+# Detecta comillas/operadores booleanos (' OR), UNION SELECT o comentarios SQL (--)
+alert tcp any any -> $HOME_NET $HTTP_PORTS (msg:"CLINICA-SOC SQLi detectado en /api/pacientes"; flow:to_server,established; content:"/api/pacientes"; nocase; pcre:"/(\x27|%27)\s*(or|and)\b|union(\s|%20|\+)+select|--(\s|%20|$)/i"; classtype:web-application-attack; metadata:mitre_attck T1190, control C09; sid:1000001; rev:1;)
+
+# SID 1000002: Sondeo o enumeracion anomala sobre /api/pacientes/<id> (posible IDOR / escaneo)
+# Dispara alerta al superar 5 peticiones por origen en 10 segundos hacia expedientes individuales
+alert tcp any any -> $HOME_NET $HTTP_PORTS (msg:"CLINICA-SOC Posible enumeracion IDOR sobre /api/pacientes/"; flow:to_server,established; content:"GET"; depth:3; content:"/api/pacientes/"; nocase; pcre:"/\/api\/pacientes\/[0-9]+/i"; detection_filter:track by_src, count 5, seconds 10; classtype:attempted-recon; metadata:mitre_attck T1005, control C09; sid:1000002; rev:1;)
+
+# SID 1000003: Deteccion defensiva de trafico SMBv1 anomalo en TCP/445 (patron de sonda MS17-010)
+# Identifica cabecera SMBv1 (0xFF 'SMB') con comando SMB_COM_TRANSACTION (0x25) o TRANS2 (0x32)
+alert tcp any any -> $HOME_NET $SMB_PORTS (msg:"CLINICA-SOC Trafico SMBv1 anomalo / posible sonda MS17-010 en TCP 445"; flow:to_server,established; content:"|FF|SMB"; offset:4; depth:4; content:"|25|"; distance:0; within:1; content:"|00 00|"; distance:1; within:2; classtype:attempted-admin; metadata:mitre_attck T1210, cve CVE-2017-0144, control C05_C09; sid:1000003; rev:1;)
+
+# SID 1000004: Trafico HTTP sin cifrar hacia endpoints clinicos o de autenticacion
+# Alerta cuando se accede en texto claro por HTTP hacia /api/pacientes o /api/auth/
+alert tcp any any -> $HOME_NET $HTTP_PORTS (msg:"CLINICA-SOC Trafico HTTP sin cifrar hacia API clinica"; flow:to_server,established; content:"HTTP/1."; pcre:"/^(GET|POST|PUT|DELETE)\s+\/api\/(pacientes|auth)/i"; classtype:policy-violation; metadata:mitre_attck T1040, control C04_C09; sid:1000004; rev:1;)

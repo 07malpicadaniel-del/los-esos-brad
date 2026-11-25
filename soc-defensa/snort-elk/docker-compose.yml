@@ -1,0 +1,81 @@
+services:
+  snort:
+    image: ${SNORT_IMAGE:-linton/docker-snort:latest}
+    container_name: clinica-soc-snort
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      MONITOR_INTERFACE: ${MONITOR_INTERFACE:-virbr0}
+      HOME_NET: ${HOME_NET:-192.168.56.0/24}
+    volumes:
+      - ./snort/snort.conf:/etc/snort/snort.conf:ro
+      - ./snort/local.rules:/etc/snort/rules/local.rules:ro
+      - ./logs:/var/log/snort
+    command:
+      - snort
+      - -c
+      - /etc/snort/snort.conf
+      - -i
+      - ${MONITOR_INTERFACE:-virbr0}
+      - -A
+      - fast
+      - -l
+      - /var/log/snort
+      - -k
+      - none
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-8.15.3}
+    container_name: clinica-soc-elasticsearch
+    profiles: ["elk"]
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=${ES_JAVA_OPTS:--Xms512m -Xmx512m}
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - clinica_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-8.15.3}
+    container_name: clinica-soc-kibana
+    profiles: ["elk"]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:5601:5601"
+    restart: unless-stopped
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:${ELASTIC_VERSION:-8.15.3}
+    container_name: clinica-soc-filebeat
+    profiles: ["elk"]
+    user: root
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    mem_limit: 256m
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/var/log/snort:ro
+      - ./clinica-logs:/var/log/clinica:ro
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    restart: unless-stopped
+
+volumes:
+  clinica_es_data:

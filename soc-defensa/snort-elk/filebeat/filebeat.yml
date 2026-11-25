@@ -1,0 +1,28 @@
+filebeat.inputs:
+  - type: filestream
+    id: snort-alerts-fast
+    enabled: true
+    paths:
+      - /var/log/snort/alert_fast.log
+    fields:
+      source_component: snort-ids
+      lab_network: "192.168.56.0/24"
+    fields_under_root: true
+
+  - type: filestream
+    id: clinica-playbook-logs
+    enabled: true
+    paths:
+      - /var/log/clinica/*.log
+    fields:
+      source_component: clinica-response
+      lab_network: "192.168.56.0/24"
+    fields_under_root: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "clinica-soc-%{+yyyy.MM.dd}"
+
+setup.ilm.enabled: false
+setup.template.name: "clinica-soc"
+setup.template.pattern: "clinica-soc-*"
