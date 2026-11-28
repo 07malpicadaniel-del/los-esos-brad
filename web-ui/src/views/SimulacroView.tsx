@@ -13,9 +13,9 @@ const PHASES = [
 ];
 
 const D3FEND_EVENTS_BENCHMARK = [
-  { event: 'Changed', detect: '13 ms', contain: '86 ms', total: '290 ms', detail: 'Test-CanaryTrigger.ps1 escribe línea benigna en señuelo' },
-  { event: 'Renamed', detect: '14 ms', contain: '72 ms', total: '131 ms', detail: 'Registra OldFullPath -> FullPath sin asumir ruta original' },
-  { event: 'Deleted', detect: '13 ms', contain: '64 ms', total: '120 ms', detail: 'Maneja archivo inexistente con Test-Path sin excepciones' }
+  { event: 'Changed', detect: '13 ms', contain: '82 ms', total: '282 ms', detail: 'Test-CanaryTrigger.ps1 escribe línea benigna en señuelo' },
+  { event: 'Renamed', detect: '13 ms', contain: '61 ms', total: '120 ms', detail: 'Registra OldFullPath -> FullPath sin asumir ruta original' },
+  { event: 'Deleted', detect: '12 ms', contain: '63 ms', total: '119 ms', detail: 'Maneja archivo inexistente con Test-Path sin excepciones' }
 ];
 
 const D3FEND_STEPS = [
@@ -49,8 +49,8 @@ const INTEGRITY_ROWS = [
 ];
 
 const COMPARISON_ROWS = [
-  { dim: 'MTTD (EventDetectLatencyMs)', manual: 'Minutos a horas (revisión manual)', d3fend: '13–14 ms (Benchmark Sandbox) · VM: Pendiente' },
-  { dim: 'MTTR (ContainmentDurationMs)', manual: 'Intervención manual secuencial', d3fend: '64–86 ms / < 300 ms total (Benchmark Sandbox) · VM: Pendiente' },
+  { dim: 'MTTD (EventDetectLatencyMs)', manual: 'Minutos a horas (revisión manual)', d3fend: '12–13 ms (Benchmark Sandbox) · VM: Pendiente' },
+  { dim: 'MTTR (ContainmentDurationMs)', manual: 'Intervención manual secuencial', d3fend: '61–82 ms / < 300 ms total (Benchmark Sandbox) · VM: Pendiente' },
   { dim: 'Impacto en expedientes y sesiones', manual: 'Múltiples directorios y tokens activos', d3fend: 'Señuelo aislado + reset CSPRNG + purga Kerberos/JWT' },
   { dim: 'Dependencia de firmas / visibilidad TLS', manual: 'Alta (ciego ante HTTPS y 0-day)', d3fend: 'Snort (red/443/SMB) + Sensor L7 Post-TLS + D3-DF comportamental' },
   { dim: 'Costo de licenciamiento', manual: 'Alto (SIEM/SOAR comercial en nube)', d3fend: '$0 (100% local: PowerShell, Snort, Veeam FREE, Node.js)' }
@@ -85,20 +85,20 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[#27272A] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="space-y-7">
+      <div className="glass-panel rounded-3xl p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sky-300/90">
             AEGIS CLINICAL SOC · DETECCIÓN DUAL, MITRE D3FEND Y RECUPERACIÓN SHA-256
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA]">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
             Simulacro SOC e Innovación MITRE D3FEND
           </h1>
         </div>
         <button
           type="button"
           onClick={handlePlayToggle}
-          className="inline-flex items-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-2 font-mono text-xs uppercase tracking-wider text-[#09090B] hover:bg-[#D4D4D8] transition-colors self-start"
+          className="inline-flex items-center gap-2 rounded-xl border border-sky-300/40 bg-sky-400/20 px-4 py-2 font-mono text-xs uppercase tracking-wider text-sky-100 hover:bg-sky-400/30 transition-all self-start"
         >
           {playing ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           {playing ? 'Detener secuencia' : 'Reproducir secuencia'}
@@ -106,8 +106,8 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
       </div>
 
       {/* 3-Phase Interactive Stepper */}
-      <section className="border border-[#27272A] bg-[#111113]">
-        <div className="grid grid-cols-1 md:grid-cols-3 border-b border-[#27272A]">
+      <section className="glass-panel rounded-3xl overflow-hidden">
+        <div className="p-2.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 border-b border-white/[0.08] bg-slate-950/30">
           {PHASES.map((phase) => {
             const active = activePhase === phase.id;
             return (
@@ -118,17 +118,17 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
                   setPlaying(false);
                   setActivePhase(phase.id);
                 }}
-                className={`p-5 text-left border-b md:border-b-0 md:border-r last:border-r-0 border-[#27272A] transition-colors ${
-                  active ? 'bg-[#FAFAFA] text-[#09090B]' : 'bg-[#09090B] text-[#A1A1AA] hover:bg-[#18181B]'
+                className={`p-4 rounded-2xl text-left border transition-all ${
+                  active
+                    ? 'border-sky-300/40 bg-sky-400/18 text-white shadow-[0_0_24px_-10px_rgba(56,189,248,0.7)]'
+                    : 'border-white/[0.07] bg-white/[0.03] text-slate-300 hover:bg-white/[0.07]'
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
-                  <span>{phase.code}</span>
-                  <span className={active ? 'text-[#27272A]' : 'text-[#71717A]'}>{phase.metric}</span>
+                  <span className={active ? 'text-sky-200' : 'text-slate-400'}>{phase.code}</span>
+                  <span className={active ? 'text-sky-100' : 'text-slate-400'}>{phase.metric}</span>
                 </div>
-                <p className={`mt-2 text-sm font-semibold ${active ? 'text-[#09090B]' : 'text-[#FAFAFA]'}`}>
-                  {phase.title}
-                </p>
+                <p className="mt-2 text-sm font-semibold text-white">{phase.title}</p>
               </button>
             );
           })}
@@ -137,64 +137,63 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
         {/* Phase 1: Dual Detection */}
         {activePhase === 0 && (
           <div className="p-6 space-y-5">
-            {/* Dual Architecture Callout */}
-            <div className="border border-[#3F3F46] bg-[#09090B] p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-sky-300/25 bg-sky-400/[0.07] p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA] flex items-center gap-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
                   <Radar className="h-3.5 w-3.5" /> Capa de Red · Snort IDS
                 </p>
-                <p className="text-xs text-[#A1A1AA]">
-                  Inspecciona SMBv1/MS17-010 (TCP 445), HTTP legado (`v1-baseline`) y ráfagas anómalas sobre TCP/443 (`SID 1000001`–`1000005`).
+                <p className="text-xs text-slate-300">
+                  Inspecciona SMBv1/MS17-010 (TCP 445), HTTP legado (v1-baseline) y ráfagas anómalas sobre TCP/443 (SID 1000001–1000005).
                 </p>
               </div>
-              <div className="space-y-1 md:border-l md:border-[#27272A] md:pl-4">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA] flex items-center gap-1.5">
+              <div className="space-y-1 md:border-l md:border-white/[0.10] md:pl-4">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5" /> Capa L7 Post-TLS · v2-hardened
                 </p>
-                <p className="text-xs text-[#A1A1AA]">
-                  <code className="font-mono text-[#D4D4D8]">securityTelemetry.js</code> inspecciona tráfico descifrado tras IIS/TLS y escribe <code className="font-mono text-[#D4D4D8]">logs/v2_security_events.jsonl</code> ante SQLi e IDOR 401/403.
+                <p className="text-xs text-slate-300">
+                  <code className="font-mono text-sky-100">securityTelemetry.js</code> inspecciona tráfico descifrado tras IIS/TLS y escribe <code className="font-mono text-sky-100">logs/v2_security_events.jsonl</code> ante SQLi e IDOR 401/403.
                 </p>
               </div>
-              <div className="space-y-1 md:border-l md:border-[#27272A] md:pl-4">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA]">
+              <div className="space-y-1 md:border-l md:border-white/[0.10] md:pl-4">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-sky-200">
                   Correlación · Filebeat → ELK
                 </p>
-                <p className="text-xs text-[#A1A1AA]">
-                  Ingesta unificada de <code className="font-mono text-[#D4D4D8]">alert_fast.log</code>, <code className="font-mono text-[#D4D4D8]">v2_security_events.jsonl</code> (NDJSON) y logs de respuesta en <code className="font-mono text-[#D4D4D8]">aegis-clinical-soc-*</code>.
+                <p className="text-xs text-slate-300">
+                  Ingesta unificada de <code className="font-mono text-sky-100">alert_fast.log</code>, <code className="font-mono text-sky-100">v2_security_events.jsonl</code> (NDJSON) y logs de respuesta en <code className="font-mono text-sky-100">aegis-clinical-soc-*</code>.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Radar className="h-4 w-4 text-[#FAFAFA]" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
+                <Radar className="h-4 w-4 text-sky-300" />
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                   Reglas Activas · soc-defensa/snort-elk/snort/local.rules ({snortRules.length} SIDs)
                 </h2>
               </div>
-              <span className="font-mono text-xs text-[#71717A]">
+              <span className="font-mono text-xs text-slate-400">
                 network_mode: host · NET_ADMIN / NET_RAW · perfil opcional ELK
               </span>
             </div>
 
             <div className="space-y-3">
               {snortRules.map((rule) => (
-                <div key={rule.sid} className="border border-[#27272A] bg-[#09090B] p-4 space-y-2">
+                <div key={rule.sid} className="rounded-2xl border border-white/[0.09] bg-slate-950/45 p-4 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs bg-[#FAFAFA] text-[#09090B] px-2 py-0.5 font-semibold">
+                      <span className="font-mono text-xs rounded-lg bg-sky-400/20 border border-sky-300/35 text-sky-100 px-2 py-0.5 font-semibold">
                         SID {rule.sid}
                       </span>
-                      <span className="text-sm font-medium text-[#FAFAFA]">{rule.msg}</span>
+                      <span className="text-sm font-medium text-white">{rule.msg}</span>
                     </div>
-                    <span className="font-mono text-[11px] text-[#A1A1AA] border border-[#27272A] px-2 py-0.5">
+                    <span className="font-mono text-[11px] text-slate-300 rounded-lg border border-white/[0.10] bg-white/[0.04] px-2 py-0.5">
                       {rule.classtype}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-[#71717A]">
+                  <p className="font-mono text-[11px] text-slate-400">
                     {rule.header} · {rule.metadata}
                   </p>
-                  <pre className="text-[11px] font-mono text-[#A1A1AA] bg-[#111113] border border-[#27272A] p-2.5 overflow-x-auto">
+                  <pre className="text-[11px] font-mono text-slate-300 rounded-xl bg-slate-950/70 border border-white/[0.07] p-3 overflow-x-auto">
                     {rule.raw}
                   </pre>
                 </div>
@@ -208,43 +207,44 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
           <div className="p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#FAFAFA]" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
+                <Shield className="h-4 w-4 text-sky-300" />
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                   Flujo Automatizado · MITRE D3FEND D3-DF + Reset CSPRNG + Invalidación de Sesiones
                 </h2>
               </div>
-              <span className="font-mono text-[11px] border border-[#3F3F46] px-2.5 py-0.5 text-[#FAFAFA]">
+              <span className="font-mono text-[11px] rounded-full border border-sky-300/35 bg-sky-400/15 px-3 py-0.5 text-sky-100">
                 BENCHMARK SANDBOX: &lt; 300 ms · VM: PENDIENTE
               </span>
             </div>
 
-            {/* 3-Event Matrix */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {D3FEND_EVENTS_BENCHMARK.map((ev) => (
-                <div key={ev.event} className="border border-[#27272A] bg-[#09090B] p-4 space-y-1.5">
+                <div key={ev.event} className="rounded-2xl border border-white/[0.10] bg-white/[0.04] p-4 space-y-1.5">
                   <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="bg-[#FAFAFA] text-[#09090B] px-2 py-0.5 font-semibold">{ev.event}</span>
-                    <span className="text-[#FAFAFA]">{ev.total}</span>
+                    <span className="rounded-lg bg-emerald-400/18 border border-emerald-300/30 text-emerald-100 px-2 py-0.5 font-semibold">
+                      {ev.event}
+                    </span>
+                    <span className="text-white font-semibold">{ev.total}</span>
                   </div>
-                  <p className="font-mono text-[11px] text-[#A1A1AA]">
+                  <p className="font-mono text-[11px] text-sky-200">
                     MTTD: {ev.detect} · MTTR: {ev.contain} (Sandbox)
                   </p>
-                  <p className="text-xs text-[#71717A]">{ev.detail}</p>
+                  <p className="text-xs text-slate-300">{ev.detail}</p>
                 </div>
               ))}
             </div>
 
-            <div className="relative border-l border-[#3F3F46] ml-3 space-y-4 pl-6">
+            <div className="relative border-l border-sky-300/35 ml-3 space-y-3.5 pl-6">
               {D3FEND_STEPS.map((step) => (
-                <div key={step.t} className="relative border border-[#27272A] bg-[#09090B] p-4">
-                  <span className="absolute -left-[31px] top-4 h-2.5 w-2.5 bg-[#FAFAFA] border border-[#09090B]" />
+                <div key={step.t} className="relative rounded-2xl border border-white/[0.09] bg-slate-950/45 p-4">
+                  <span className="absolute -left-[31px] top-4 h-2.5 w-2.5 rounded-full bg-sky-300 shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#FAFAFA]">{step.actor}</span>
-                    <span className="font-mono text-xs text-[#A1A1AA] border border-[#27272A] px-2 py-0.5">
+                    <span className="font-mono text-xs font-semibold text-white">{step.actor}</span>
+                    <span className="font-mono text-[11px] text-sky-200 rounded-lg border border-white/[0.10] bg-white/[0.04] px-2 py-0.5">
                       {step.t}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#D4D4D8]">{step.action}</p>
+                  <p className="mt-1.5 text-xs text-slate-300">{step.action}</p>
                 </div>
               ))}
             </div>
@@ -256,8 +256,8 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
           <div className="p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-[#FAFAFA]" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
+                <FileCheck2 className="h-4 w-4 text-emerald-300" />
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                   Recuperación Veeam + Verificación SHA-256 (Validar-Integridad.ps1)
                 </h2>
               </div>
@@ -266,10 +266,10 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
                 <button
                   type="button"
                   onClick={() => setRecoveryStage('compromised')}
-                  className={`px-3 py-1 font-mono text-xs border transition-colors ${
+                  className={`px-3 py-1.5 rounded-xl font-mono text-xs border transition-all ${
                     recoveryStage === 'compromised'
-                      ? 'border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B] font-semibold'
-                      : 'border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'border-amber-300/40 bg-amber-400/20 text-amber-100 font-semibold'
+                      : 'border-white/[0.10] bg-white/[0.04] text-slate-300 hover:text-white'
                   }`}
                 >
                   Pre-restauración (exit 1)
@@ -277,10 +277,10 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
                 <button
                   type="button"
                   onClick={() => setRecoveryStage('restored')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 font-mono text-xs border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs border transition-all ${
                     recoveryStage === 'restored'
-                      ? 'border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B] font-semibold'
-                      : 'border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'border-emerald-300/40 bg-emerald-400/20 text-emerald-100 font-semibold'
+                      : 'border-white/[0.10] bg-white/[0.04] text-slate-300 hover:text-white'
                   }`}
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -289,31 +289,31 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#27272A]">
+            <div className="overflow-x-auto rounded-2xl border border-white/[0.10]">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#27272A] bg-[#09090B] font-mono text-[11px] uppercase tracking-wider text-[#71717A]">
+                  <tr className="border-b border-white/[0.08] bg-slate-950/50 font-mono text-[11px] uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">Archivo Monitoreado</th>
                     <th className="py-3 px-4">SHA-256 Baseline</th>
                     <th className="py-3 px-4">SHA-256 Observado</th>
                     <th className="py-3 px-4">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A] text-xs font-mono">
+                <tbody className="divide-y divide-white/[0.07] text-xs font-mono">
                   {INTEGRITY_ROWS.map((row) => {
                     const currentHash = recoveryStage === 'compromised' ? row.postCanary : row.postRestore;
                     const intact = currentHash === row.baseline;
                     return (
-                      <tr key={row.file} className="bg-[#09090B]">
-                        <td className="py-3 px-4 text-[#FAFAFA]">{row.file}</td>
-                        <td className="py-3 px-4 text-[#71717A]">{row.baseline}</td>
-                        <td className="py-3 px-4 text-[#D4D4D8]">{currentHash}</td>
+                      <tr key={row.file} className="bg-slate-950/30">
+                        <td className="py-3 px-4 text-white">{row.file}</td>
+                        <td className="py-3 px-4 text-slate-400">{row.baseline}</td>
+                        <td className="py-3 px-4 text-slate-200">{currentHash}</td>
                         <td className="py-3 px-4">
                           <span
-                            className={`px-2 py-0.5 text-[11px] ${
+                            className={`rounded-lg px-2 py-0.5 text-[11px] border ${
                               intact
-                                ? 'bg-[#FAFAFA] text-[#09090B] font-semibold'
-                                : 'border border-[#52525B] text-[#A1A1AA]'
+                                ? 'border-emerald-300/35 bg-emerald-400/15 text-emerald-100 font-semibold'
+                                : 'border-amber-300/35 bg-amber-400/15 text-amber-200'
                             }`}
                           >
                             {intact ? 'INTEGRO' : 'MODIFICADO'}
@@ -326,7 +326,7 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
               </table>
             </div>
 
-            <div className="font-mono text-xs bg-[#09090B] border border-[#27272A] px-4 py-3 text-[#D4D4D8]">
+            <div className="font-mono text-xs rounded-2xl bg-slate-950/55 border border-white/[0.09] px-4 py-3 text-slate-200">
               {recoveryStage === 'compromised'
                 ? 'Validar-Integridad.ps1 -Verify -> Integridad: 33.33% | INTEGRO=1 | MODIFICADO=2 | EXIT CODE = 1'
                 : 'Validar-Integridad.ps1 -Verify -> Integridad: 100% | INTEGRO=3 | MODIFICADO=0 | EXIT CODE = 0'}
@@ -336,10 +336,10 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
       </section>
 
       {/* Innovation Comparative Table */}
-      <section className="border border-[#27272A] bg-[#111113]">
-        <div className="border-b border-[#27272A] px-5 py-4 flex items-center gap-2">
-          <Activity className="h-4 w-4 text-[#FAFAFA]" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
+      <section className="glass-panel rounded-3xl overflow-hidden">
+        <div className="border-b border-white/[0.08] px-6 py-4 flex items-center gap-2.5">
+          <Activity className="h-4 w-4 text-sky-300" />
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
             Comparativa de Innovación · Defensa Manual vs. MITRE D3FEND + SOAR Ligero
           </h2>
         </div>
@@ -347,18 +347,18 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#27272A] bg-[#09090B] font-mono text-[11px] uppercase tracking-wider text-[#71717A]">
+              <tr className="border-b border-white/[0.08] bg-slate-950/40 font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 <th className="py-3 px-4">Dimensión</th>
                 <th className="py-3 px-4">Defensa Convencional (Manual)</th>
-                <th className="py-3 px-4 text-[#FAFAFA]">Arquitectura MITRE D3FEND + SOAR Ligero</th>
+                <th className="py-3 px-4 text-sky-200">Arquitectura MITRE D3FEND + SOAR Ligero</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#27272A] text-xs">
+            <tbody className="divide-y divide-white/[0.07] text-xs">
               {COMPARISON_ROWS.map((row) => (
-                <tr key={row.dim} className="hover:bg-[#18181B]">
-                  <td className="py-3 px-4 font-medium text-[#FAFAFA]">{row.dim}</td>
-                  <td className="py-3 px-4 text-[#A1A1AA]">{row.manual}</td>
-                  <td className="py-3 px-4 font-mono text-[#FAFAFA]">{row.d3fend}</td>
+                <tr key={row.dim} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="py-3 px-4 font-medium text-white">{row.dim}</td>
+                  <td className="py-3 px-4 text-slate-400">{row.manual}</td>
+                  <td className="py-3 px-4 font-mono text-sky-100">{row.d3fend}</td>
                 </tr>
               ))}
             </tbody>

@@ -14,7 +14,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className }) => {
       {tokens.map((tok, idx) => {
         if (tok.startsWith('**') && tok.endsWith('**')) {
           return (
-            <strong key={idx} className="font-semibold text-[#FAFAFA]">
+            <strong key={idx} className="font-semibold text-white">
               {tok.slice(2, -2)}
             </strong>
           );
@@ -23,7 +23,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className }) => {
           return (
             <code
               key={idx}
-              className="font-mono text-[0.88em] bg-[#18181B] border border-[#27272A] px-1.5 py-0.5 text-[#FAFAFA]"
+              className="font-mono text-[0.86em] rounded-md bg-white/[0.07] border border-white/[0.12] px-1.5 py-0.5 text-sky-200"
             >
               {tok.slice(1, -1)}
             </code>
@@ -31,7 +31,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className }) => {
         }
         if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
           return (
-            <em key={idx} className="italic text-[#D4D4D8]">
+            <em key={idx} className="italic text-slate-300">
               {tok.slice(1, -1)}
             </em>
           );
