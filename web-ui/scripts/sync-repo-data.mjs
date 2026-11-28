@@ -213,7 +213,7 @@ const parsedSlides = rawSlides.map((block, index) => {
   const presenterA = notesRaw.match(/-\s*Presentador A[^:]*:\s*([^\n]+)/)?.[1]?.trim() ?? '';
   const presenterB = notesRaw.match(/-\s*Presentador B[^:]*:\s*([^\n]+)/)?.[1]?.trim() ?? '';
 
-  const lines = visible.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const rawLines = visible.split(/\r?\n/).filter((l) => l.trim().length > 0);
   let title = '';
   let subtitle = '';
   const bullets = [];
@@ -222,7 +222,10 @@ const parsedSlides = rawSlides.map((block, index) => {
   const paragraphs = [];
   const evidenceRefs = [];
 
-  for (const line of lines) {
+  for (const rawLine of rawLines) {
+    const isIndented = /^\s{2,}/.test(rawLine);
+    const line = rawLine.trim();
+
     if (line.startsWith('# ')) {
       title = line.slice(2).trim();
     } else if (line.startsWith('## ')) {
@@ -243,6 +246,9 @@ const parsedSlides = rawSlides.map((block, index) => {
       } else {
         tableRows.push(cells);
       }
+    } else if (isIndented && (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) && bullets.length > 0) {
+      const subText = line.replace(/^([-*]|\d+\.)\s+/, '').trim();
+      bullets[bullets.length - 1] += `\n• ${subText}`;
     } else if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
       bullets.push(line.replace(/^([-*]|\d+\.)\s+/, '').trim());
     } else {

@@ -324,19 +324,33 @@ export const PresentationView: React.FC<PresentationViewProps> = ({ slides, evid
                     !slide.table && slide.bullets.length >= 4 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
                   }`}
                 >
-                  {slide.bullets.map((b, i) => (
-                    <div
-                      key={i}
-                      className="rounded-2xl bg-white/[0.045] border border-white/[0.10] px-4 py-3 flex items-start gap-3 text-xs md:text-sm text-slate-200 leading-relaxed"
-                    >
-                      <span className="mt-0.5 h-5 w-5 rounded-lg bg-sky-400/15 border border-sky-300/30 text-sky-200 font-mono text-[10px] flex items-center justify-center shrink-0">
-                        {i + 1}
-                      </span>
-                      <span>
-                        <RichText text={b} />
-                      </span>
-                    </div>
-                  ))}
+                  {slide.bullets.map((b, i) => {
+                    const [head, ...subItems] = b.split('\n• ');
+                    return (
+                      <div
+                        key={i}
+                        className="rounded-2xl bg-white/[0.045] border border-white/[0.10] px-4 py-3 flex items-start gap-3 text-xs md:text-sm text-slate-200 leading-relaxed"
+                      >
+                        <span className="mt-0.5 h-5 w-5 rounded-lg bg-sky-400/15 border border-sky-300/30 text-sky-200 font-mono text-[10px] flex items-center justify-center shrink-0">
+                          {i + 1}
+                        </span>
+                        <div className="space-y-1.5 flex-1">
+                          <div>
+                            <RichText text={head} />
+                          </div>
+                          {subItems.length > 0 && (
+                            <ul className="space-y-1 pl-2 border-l border-sky-300/25 text-xs text-slate-300">
+                              {subItems.map((sub, si) => (
+                                <li key={si} className="pl-2">
+                                  <RichText text={sub} />
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 

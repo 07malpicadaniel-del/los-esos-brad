@@ -162,10 +162,7 @@
     "subtitle": "",
     "bullets": [
       "**Archivo señuelo (`Honeytoken-Watcher.ps1`):** `00_AAA_Pacientes_VIP.xlsx` vigilado en tiempo real ante **`Changed`**, **`Renamed`** (`OldFullPath -> FullPath`) y **`Deleted`** sin pérdida de eventos",
-      "**Contención integral (`Playbook-Contencion.ps1`):**",
-      "Aislamiento NIC (`Disable-NetAdapter`) + Firewall `Inbound`/`Outbound`",
-      "Revocación AD (`Disable-ADAccount`) + **reset CSPRNG de 24 caracteres** (`Set-ADAccountPassword -Reset`, nunca en texto plano) + guía `krbtgt`",
-      "Invalidación activa de sesiones (`quser`/`logoff`, `klist purge`) y rotación `JWT_SECRET`/`TOKEN_VERSION`",
+      "**Contención integral (`Playbook-Contencion.ps1`):**\n• Aislamiento NIC (`Disable-NetAdapter`) + Firewall `Inbound`/`Outbound`\n• Revocación AD (`Disable-ADAccount`) + **reset CSPRNG de 24 caracteres** (`Set-ADAccountPassword -Reset`, nunca en texto plano) + guía `krbtgt`\n• Invalidación activa de sesiones (`quser`/`logoff`, `klist purge`) y rotación `JWT_SECRET`/`TOKEN_VERSION`",
       "**Benchmark de Pruebas Automatizadas (Sandbox):** `< 300 ms` en los 3 eventos (`Changed`/`Renamed`/`Deleted`) · **VM:** `[PENDIENTE_EVIDENCIA_LAB]`"
     ],
     "table": null,
