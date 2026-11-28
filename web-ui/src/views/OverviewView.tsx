@@ -149,15 +149,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
   return (
     <div className="space-y-7">
       {/* Hero Header */}
-      <div className="glass-panel rounded-3xl p-6 md:p-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="glass-panel rounded-[28px] p-6 md:p-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sky-300/90">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/75">
             LSTI2318 · LABORATORIO 100% LOCAL (AIR-GAPPED)
           </p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-indigo-200 bg-clip-text text-transparent">
+          <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-white">
             Aegis Clinical SOC
           </h1>
-          <p className="mt-2 text-sm text-slate-300 max-w-2xl leading-relaxed">
+          <p className="mt-2 text-sm text-white/85 max-w-2xl leading-relaxed">
             Arquitectura Defensiva, Respuesta a Incidentes y Cumplimiento Clínico — Windows Server 2019,
             API endurecida con telemetría L7 post-TLS, Snort/ELK, MITRE D3FEND y cumplimiento multi-marco.
           </p>
@@ -165,7 +165,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
         <button
           type="button"
           onClick={() => onNavigate('/presentacion')}
-          className="inline-flex items-center gap-2 rounded-xl border border-sky-300/40 bg-sky-400/20 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-sky-100 hover:bg-sky-400/30 shadow-[0_0_24px_-8px_rgba(56,189,248,0.7)] transition-all self-start"
+          className="inline-flex items-center gap-2 rounded-full glass-pill-active px-5 py-2.5 text-xs font-mono uppercase tracking-wider text-white hover:scale-[1.02] transition-all self-start"
         >
           Modo Presentación
           <ArrowRight className="h-3.5 w-3.5" />
@@ -174,35 +174,35 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="glass-card rounded-2xl p-5 hover:border-white/[0.18] transition-colors">
-          <div className="flex items-center justify-between text-slate-300">
+        <div className="glass-card rounded-[24px] p-5 hover:-translate-y-0.5">
+          <div className="flex items-center justify-between text-white/80">
             <span className="font-mono text-[11px] uppercase tracking-wider">Pruebas Automatizadas</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-200" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-white">27 / 27</p>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-3 font-mono text-3xl font-bold text-white">27 / 27</p>
+          <p className="mt-2 text-xs text-white/80">
             Terraform (4) · PS 5.1/7+ (15) · Node QA (8)
           </p>
         </div>
 
-        <div className="glass-card rounded-2xl p-5 hover:border-white/[0.18] transition-colors">
-          <div className="flex items-center justify-between text-slate-300">
+        <div className="glass-card rounded-[24px] p-5 hover:-translate-y-0.5">
+          <div className="flex items-center justify-between text-white/80">
             <span className="font-mono text-[11px] uppercase tracking-wider">Contención D3FEND</span>
-            <Clock className="h-4 w-4 text-sky-300" />
+            <Clock className="h-4 w-4 text-sky-200" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-white">&lt; 300 ms</p>
-          <p className="mt-2 font-mono text-[11px] text-slate-400">
+          <p className="mt-3 font-mono text-3xl font-bold text-white">&lt; 300 ms</p>
+          <p className="mt-2 font-mono text-[11px] text-white/80">
             Benchmark Sandbox (3 eventos) · VM: Pendiente
           </p>
         </div>
 
-        <div className="glass-card rounded-2xl p-5 hover:border-white/[0.18] transition-colors">
-          <div className="flex items-center justify-between text-slate-300">
+        <div className="glass-card rounded-[24px] p-5 hover:-translate-y-0.5">
+          <div className="flex items-center justify-between text-white/80">
             <span className="font-mono text-[11px] uppercase tracking-wider">Marcos Normativos</span>
-            <Scale className="h-4 w-4 text-indigo-300" />
+            <Scale className="h-4 w-4 text-indigo-200" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-white">4</p>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-3 font-mono text-3xl font-bold text-white">4</p>
+          <p className="mt-2 text-xs text-white/80">
             ISO 27001 · NIST 800-53 · HIPAA · LFPDPPP
           </p>
         </div>
@@ -210,16 +210,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
         <button
           type="button"
           onClick={() => onNavigate('/evidencias')}
-          className="text-left glass-card rounded-2xl p-5 hover:border-sky-300/35 transition-all"
+          className="text-left glass-card rounded-[24px] p-5 hover:-translate-y-0.5"
         >
-          <div className="flex items-center justify-between text-slate-300">
+          <div className="flex items-center justify-between text-white/80">
             <span className="font-mono text-[11px] uppercase tracking-wider">Evidencias de VM</span>
-            <HardDrive className="h-4 w-4 text-sky-300" />
+            <HardDrive className="h-4 w-4 text-white" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-white">
+          <p className="mt-3 font-mono text-3xl font-bold text-white">
             {evidences.disponibles} / {evidences.total}
           </p>
-          <p className="mt-2 font-mono text-[11px] text-slate-400">
+          <p className="mt-2 font-mono text-[11px] text-white/80">
             {evidences.disponibles === 0
               ? 'Sincronizado en vivo · Pendiente captura en VM'
               : `${evidences.pendientes} pendientes de captura`}
@@ -228,22 +228,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
       </div>
 
       {/* Interactive Topology Diagram */}
-      <section className="glass-panel rounded-3xl overflow-hidden">
-        <div className="border-b border-white/[0.08] px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <section className="glass-panel rounded-[28px] overflow-hidden">
+        <div className="border-b border-white/20 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <Network className="h-4 w-4 text-sky-300" />
+            <Network className="h-4 w-4 text-white" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Topología Interactiva · Red Aislada 192.168.56.0/24
             </h2>
           </div>
-          <span className="font-mono text-xs text-slate-400">
+          <span className="font-mono text-xs text-white/75">
             Haz clic en cada nodo para inspeccionar servicios, scripts IaC y controles
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* SVG Diagram */}
-          <div className="lg:col-span-7 p-6 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-slate-950/35">
+          <div className="lg:col-span-7 p-6 border-b lg:border-b-0 lg:border-r border-white/20 bg-slate-950/20">
             <svg
               viewBox="0 0 680 320"
               className="w-full h-auto"
@@ -255,18 +255,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                 y="12"
                 width="656"
                 height="296"
-                rx="16"
-                fill="rgba(15,23,42,0.35)"
-                stroke="rgba(148,163,184,0.22)"
+                rx="22"
+                fill="rgba(255,255,255,0.06)"
+                stroke="rgba(255,255,255,0.34)"
                 strokeDasharray="6 4"
               />
-              <text x="28" y="36" fill="#94a3b8" fontSize="10.5" fontFamily="monospace">
+              <text x="28" y="36" fill="rgba(255,255,255,0.82)" fontSize="10.5" fontFamily="monospace">
                 RED VIRTUAL AISLADA (AIR-GAPPED) · 192.168.56.0/24 · SIN SALIDA CLOUD
               </text>
 
-              <line x1="185" y1="160" x2="255" y2="160" stroke="rgba(125,211,252,0.55)" strokeWidth="1.5" />
-              <line x1="425" y1="130" x2="480" y2="105" stroke="rgba(125,211,252,0.55)" strokeWidth="1.5" />
-              <line x1="425" y1="190" x2="480" y2="225" stroke="rgba(125,211,252,0.55)" strokeWidth="1.5" />
+              <line x1="185" y1="160" x2="255" y2="160" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" />
+              <line x1="425" y1="130" x2="480" y2="105" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" />
+              <line x1="425" y1="190" x2="480" y2="225" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" />
 
               {/* Node: RED-SOC-01 */}
               <g onClick={() => setSelectedNodeId('red-soc')} className="cursor-pointer">
@@ -275,21 +275,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                   y="112"
                   width="155"
                   height="96"
-                  rx="12"
-                  fill={selectedNodeId === 'red-soc' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.05)'}
-                  stroke={selectedNodeId === 'red-soc' ? '#7dd3fc' : 'rgba(255,255,255,0.16)'}
+                  rx="18"
+                  fill={selectedNodeId === 'red-soc' ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.12)'}
+                  stroke={selectedNodeId === 'red-soc' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.38)'}
                   strokeWidth="1.5"
                 />
-                <text x="44" y="138" fill="#f8fafc" fontSize="12" fontWeight="600" fontFamily="monospace">
+                <text x="44" y="138" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="monospace">
                   RED-SOC-01
                 </text>
-                <text x="44" y="156" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+                <text x="44" y="156" fill="rgba(255,255,255,0.92)" fontSize="10" fontFamily="monospace">
                   192.168.56.30
                 </text>
-                <text x="44" y="176" fill="#cbd5e1" fontSize="10">
+                <text x="44" y="176" fill="rgba(255,255,255,0.82)" fontSize="10">
                   Snort · ELK · QA
                 </text>
-                <text x="44" y="192" fill="#94a3b8" fontSize="10">
+                <text x="44" y="192" fill="rgba(255,255,255,0.72)" fontSize="10">
                   Postman · Terraform
                 </text>
               </g>
@@ -301,21 +301,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                   y="112"
                   width="170"
                   height="96"
-                  rx="12"
-                  fill={selectedNodeId === 'bridge-tap' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.05)'}
-                  stroke={selectedNodeId === 'bridge-tap' ? '#7dd3fc' : 'rgba(255,255,255,0.16)'}
+                  rx="18"
+                  fill={selectedNodeId === 'bridge-tap' ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.12)'}
+                  stroke={selectedNodeId === 'bridge-tap' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.38)'}
                   strokeWidth="1.5"
                 />
-                <text x="269" y="138" fill="#f8fafc" fontSize="11.5" fontWeight="600" fontFamily="monospace">
+                <text x="269" y="138" fill="#ffffff" fontSize="11.5" fontWeight="700" fontFamily="monospace">
                   BRIDGE / TAP
                 </text>
-                <text x="269" y="156" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+                <text x="269" y="156" fill="rgba(255,255,255,0.92)" fontSize="10" fontFamily="monospace">
                   virbr0 (promisc)
                 </text>
-                <text x="269" y="176" fill="#cbd5e1" fontSize="10">
+                <text x="269" y="176" fill="rgba(255,255,255,0.82)" fontSize="10">
                   Espejo L2 · Snort IDS
                 </text>
-                <text x="269" y="192" fill="#94a3b8" fontSize="10">
+                <text x="269" y="192" fill="rgba(255,255,255,0.72)" fontSize="10">
                   SID 1000001–1000005
                 </text>
               </g>
@@ -327,24 +327,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                   y="54"
                   width="170"
                   height="112"
-                  rx="12"
-                  fill={selectedNodeId === 'dc-clinic' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.05)'}
-                  stroke={selectedNodeId === 'dc-clinic' ? '#7dd3fc' : 'rgba(255,255,255,0.16)'}
+                  rx="18"
+                  fill={selectedNodeId === 'dc-clinic' ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.12)'}
+                  stroke={selectedNodeId === 'dc-clinic' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.38)'}
                   strokeWidth="1.5"
                 />
-                <text x="494" y="78" fill="#f8fafc" fontSize="12" fontWeight="600" fontFamily="monospace">
+                <text x="494" y="78" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="monospace">
                   DC-CLINIC-01
                 </text>
-                <text x="494" y="95" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+                <text x="494" y="95" fill="rgba(255,255,255,0.92)" fontSize="10" fontFamily="monospace">
                   192.168.56.10
                 </text>
-                <text x="494" y="115" fill="#cbd5e1" fontSize="10">
+                <text x="494" y="115" fill="rgba(255,255,255,0.82)" fontSize="10">
                   AD DS · IIS · SQL Expr
                 </text>
-                <text x="494" y="131" fill="#cbd5e1" fontSize="10">
+                <text x="494" y="131" fill="rgba(255,255,255,0.82)" fontSize="10">
                   Sensor L7 · TLS 1.2+
                 </text>
-                <text x="494" y="147" fill="#94a3b8" fontSize="10">
+                <text x="494" y="147" fill="rgba(255,255,255,0.72)" fontSize="10">
                   Veeam · Honeytoken
                 </text>
               </g>
@@ -356,18 +356,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                   y="192"
                   width="170"
                   height="88"
-                  rx="12"
-                  fill={selectedNodeId === 'ws-legacy' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.05)'}
-                  stroke={selectedNodeId === 'ws-legacy' ? '#7dd3fc' : 'rgba(255,255,255,0.16)'}
+                  rx="18"
+                  fill={selectedNodeId === 'ws-legacy' ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.12)'}
+                  stroke={selectedNodeId === 'ws-legacy' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.38)'}
                   strokeWidth="1.5"
                 />
-                <text x="494" y="216" fill="#f8fafc" fontSize="12" fontWeight="600" fontFamily="monospace">
+                <text x="494" y="216" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="monospace">
                   WS-LEGACY-01
                 </text>
-                <text x="494" y="234" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+                <text x="494" y="234" fill="rgba(255,255,255,0.92)" fontSize="10" fontFamily="monospace">
                   192.168.56.20
                 </text>
-                <text x="494" y="254" fill="#cbd5e1" fontSize="10">
+                <text x="494" y="254" fill="rgba(255,255,255,0.82)" fontSize="10">
                   SYSVOL SMB permitido
                 </text>
               </g>
@@ -376,30 +376,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
 
           {/* Inspector Panel */}
           <div className="lg:col-span-5 p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-white/[0.08] pb-3">
+            <div className="flex items-start justify-between border-b border-white/20 pb-3">
               <div>
-                <p className="font-mono text-xs text-sky-300">{selectedNode.ip}</p>
+                <p className="font-mono text-xs text-white/80">{selectedNode.ip}</p>
                 <h3 className="text-base font-semibold text-white">{selectedNode.label}</h3>
-                <p className="text-xs text-slate-400 mt-0.5">{selectedNode.role}</p>
+                <p className="text-xs text-white/75 mt-0.5">{selectedNode.role}</p>
               </div>
-              <Server className="h-4 w-4 text-slate-400" />
+              <Server className="h-4 w-4 text-white/80" />
             </div>
 
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/70 mb-1">
                 Sistema / Plataforma
               </p>
-              <p className="text-xs text-slate-200">{selectedNode.os}</p>
+              <p className="text-xs text-white">{selectedNode.os}</p>
             </div>
 
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
-                <Cpu className="h-3 w-3 text-sky-300" /> Servicios Activos
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/70 mb-1.5 flex items-center gap-1.5">
+                <Cpu className="h-3 w-3 text-white" /> Servicios Activos
               </p>
-              <ul className="space-y-1 text-xs text-slate-200">
+              <ul className="space-y-1 text-xs text-white/90">
                 {selectedNode.services.map((s) => (
                   <li key={s} className="flex items-start gap-2">
-                    <span className="text-sky-300">·</span>
+                    <span className="text-white/70">·</span>
                     <span>{s}</span>
                   </li>
                 ))}
@@ -407,14 +407,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
             </div>
 
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
-                <Terminal className="h-3 w-3 text-sky-300" /> Scripts / Artefactos IaC
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/70 mb-1.5 flex items-center gap-1.5">
+                <Terminal className="h-3 w-3 text-white" /> Scripts / Artefactos IaC
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {selectedNode.scripts.map((sc) => (
                   <code
                     key={sc}
-                    className="font-mono text-[11px] rounded-lg bg-white/[0.05] border border-white/[0.10] px-2 py-0.5 text-sky-100"
+                    className="font-mono text-[11px] rounded-xl glass-inset px-2.5 py-0.5 text-white"
                   >
                     {sc}
                   </code>
@@ -423,14 +423,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
             </div>
 
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
-                <Shield className="h-3 w-3 text-emerald-300" /> Controles Asociados
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/70 mb-1.5 flex items-center gap-1.5">
+                <Shield className="h-3 w-3 text-white" /> Controles Asociados
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {selectedNode.controls.map((c) => (
                   <span
                     key={c}
-                    className="text-[11px] rounded-lg bg-emerald-400/10 border border-emerald-300/25 px-2 py-0.5 text-emerald-100"
+                    className="text-[11px] rounded-full glass-pill px-2.5 py-0.5 text-white"
                   >
                     {c}
                   </span>
@@ -442,27 +442,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
       </section>
 
       {/* Rubric Coverage Map */}
-      <section className="glass-panel rounded-3xl overflow-hidden">
-        <div className="border-b border-white/[0.08] px-6 py-4 flex items-center justify-between">
+      <section className="glass-panel rounded-[28px] overflow-hidden">
+        <div className="border-b border-white/20 px-6 py-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
             Mapa de Cobertura de Rúbrica
           </h2>
-          <span className="font-mono text-xs text-sky-200 rounded-full bg-sky-400/15 border border-sky-300/30 px-3 py-0.5">
+          <span className="font-mono text-xs text-white rounded-full glass-pill-active px-3.5 py-0.5">
             TOTAL: 100 PTS
           </span>
         </div>
 
-        <div className="divide-y divide-white/[0.07]">
+        <div className="divide-y divide-white/15">
           {RUBRIC_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+              className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/10 transition-colors"
             >
               <div className="flex items-start gap-4">
-                <span className="font-mono text-xs text-sky-300/80 pt-0.5">{item.id}</span>
+                <span className="font-mono text-xs text-white/75 pt-0.5">{item.id}</span>
                 <div>
                   <p className="text-sm text-white font-medium">{item.title}</p>
-                  <p className="font-mono text-xs text-slate-400 mt-0.5">
+                  <p className="font-mono text-xs text-white/75 mt-0.5">
                     Evidencias vinculadas: {item.evidences}
                   </p>
                 </div>
@@ -474,7 +474,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                 <button
                   type="button"
                   onClick={() => onNavigate(item.route)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.14] bg-white/[0.06] px-3 py-1.5 font-mono text-xs text-white hover:bg-sky-400/20 hover:border-sky-300/40 transition-all"
+                  className="inline-flex items-center gap-1.5 rounded-full glass-pill px-3.5 py-1.5 font-mono text-xs text-white transition-all"
                 >
                   {item.routeLabel}
                   <ArrowRight className="h-3 w-3" />

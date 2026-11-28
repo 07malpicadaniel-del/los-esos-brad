@@ -246,20 +246,20 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
 
   return (
     <div className="space-y-7">
-      <div className="glass-panel rounded-3xl p-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sky-300/90">
+      <div className="glass-panel rounded-[28px] p-6">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/75">
           FASE 1 Y FASE 2 · HARDENING, API REST E INFRAESTRUCTURA COMO CÓDIGO
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
           Controles Técnicos, API e IaC
         </h1>
       </div>
 
       {/* Interactive API Comparator */}
-      <section className="glass-panel rounded-3xl overflow-hidden">
-        <div className="border-b border-white/[0.08] px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <section className="glass-panel rounded-[28px] overflow-hidden">
+        <div className="border-b border-white/20 px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Lock className="h-4 w-4 text-sky-300" />
+            <Lock className="h-4 w-4 text-white" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Comparador Interactivo · v1-baseline vs. v2-hardened
             </h2>
@@ -269,10 +269,8 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
             <button
               type="button"
               onClick={handleToggleLocalApi}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 font-mono text-xs transition-all ${
-                useLocalApi
-                  ? 'border-sky-300/45 bg-sky-400/20 text-sky-100 font-semibold'
-                  : 'border-white/[0.12] bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08]'
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs transition-all ${
+                useLocalApi ? 'glass-pill-active text-white font-semibold' : 'glass-pill text-white/85'
               }`}
             >
               {useLocalApi ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -283,7 +281,7 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
                 type="button"
                 onClick={() => void runLiveProbe(scenario)}
                 disabled={liveState.loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] px-2.5 py-1.5 font-mono text-xs text-white hover:bg-white/[0.10]"
+                className="inline-flex items-center gap-1.5 rounded-full glass-pill px-3 py-1.5 font-mono text-xs text-white"
               >
                 {liveState.loading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 Reintentar
@@ -293,7 +291,7 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
         </div>
 
         {/* Scenario Tabs */}
-        <div className="p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 border-b border-white/[0.08] bg-slate-950/30">
+        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 border-b border-white/20 bg-slate-950/15">
           {QA_SCENARIOS.map((sc) => {
             const active = sc.id === scenario.id;
             return (
@@ -301,10 +299,8 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectScenario(sc.id)}
-                className={`px-3.5 py-2.5 rounded-xl text-left font-mono text-xs border transition-all ${
-                  active
-                    ? 'border-sky-300/40 bg-sky-400/20 text-white font-semibold'
-                    : 'border-transparent bg-white/[0.03] text-slate-300 hover:bg-white/[0.07] hover:text-white'
+                className={`px-3.5 py-2.5 rounded-2xl text-left font-mono text-xs transition-all ${
+                  active ? 'glass-pill-active text-white font-semibold' : 'glass-pill text-white/80 hover:text-white'
                 }`}
               >
                 {sc.label}
@@ -314,34 +310,34 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
         </div>
 
         {/* Request bar */}
-        <div className="px-6 py-3 bg-slate-950/40 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="px-6 py-3 bg-slate-950/25 border-b border-white/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="font-mono text-xs text-white flex items-center gap-2 overflow-x-auto">
-            <span className="rounded-md bg-sky-400/15 border border-sky-300/30 px-2 py-0.5 text-[11px] text-sky-200">
+            <span className="rounded-full glass-pill-active px-2.5 py-0.5 text-[11px] text-white">
               {scenario.method}
             </span>
             <span>{scenario.path}</span>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">{liveState.note}</span>
+          <span className="font-mono text-[11px] text-white/75">{liveState.note}</span>
         </div>
 
-        <p className="px-6 py-3 text-xs text-slate-300 border-b border-white/[0.08]">{scenario.description}</p>
+        <p className="px-6 py-3 text-xs text-white/85 border-b border-white/20">{scenario.description}</p>
 
         {/* Side-by-side comparison */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/20">
           <div className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-amber-300" />
-                <span className="font-mono text-xs uppercase tracking-wider text-slate-300">
+                <ShieldAlert className="h-4 w-4 text-amber-200" />
+                <span className="font-mono text-xs uppercase tracking-wider text-white/90">
                   v1-baseline (Heredada)
                 </span>
               </div>
-              <span className="font-mono text-xs rounded-lg border border-amber-300/30 bg-amber-400/12 px-2.5 py-0.5 text-amber-200">
+              <span className="font-mono text-xs rounded-full border border-amber-200/50 bg-amber-400/20 px-2.5 py-0.5 text-white">
                 HTTP {displayV1Status}
               </span>
             </div>
-            <p className="font-mono text-xs text-amber-200/90">{scenario.v1Summary}</p>
-            <pre className="rounded-2xl bg-slate-950/60 border border-white/[0.09] p-4 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed">
+            <p className="font-mono text-xs text-amber-100">{scenario.v1Summary}</p>
+            <pre className="rounded-2xl glass-inset p-4 font-mono text-xs text-white/90 overflow-x-auto leading-relaxed">
               {displayV1Body}
             </pre>
           </div>
@@ -349,24 +345,24 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
           <div className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                <ShieldCheck className="h-4 w-4 text-emerald-200" />
                 <span className="font-mono text-xs uppercase tracking-wider text-white">
                   v2-hardened (Producción)
                 </span>
               </div>
-              <span className="font-mono text-xs rounded-lg border border-emerald-300/35 bg-emerald-400/15 text-emerald-100 px-2.5 py-0.5 font-semibold">
+              <span className="font-mono text-xs rounded-full border border-emerald-200/55 bg-emerald-400/25 text-white px-2.5 py-0.5 font-semibold">
                 HTTP {displayV2Status}
               </span>
             </div>
-            <p className="font-mono text-xs text-emerald-200">{scenario.v2Summary}</p>
-            <pre className="rounded-2xl bg-slate-950/60 border border-emerald-300/20 p-4 font-mono text-xs text-white overflow-x-auto leading-relaxed">
+            <p className="font-mono text-xs text-emerald-100">{scenario.v2Summary}</p>
+            <pre className="rounded-2xl glass-inset p-4 font-mono text-xs text-white overflow-x-auto leading-relaxed">
               {displayV2Body}
             </pre>
           </div>
         </div>
 
-        <div className="border-t border-white/[0.08] px-6 py-3.5 bg-slate-950/35 flex items-center gap-2 text-xs text-slate-200">
-          <Check className="h-4 w-4 text-emerald-300 shrink-0" />
+        <div className="border-t border-white/20 px-6 py-3.5 bg-slate-950/20 flex items-center gap-2 text-xs text-white/95">
+          <Check className="h-4 w-4 text-emerald-200 shrink-0" />
           <span>
             <strong className="text-white">Control de mitigación:</strong> {scenario.mitigation}
           </span>
@@ -375,36 +371,36 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
 
       {/* IaC & Hardening Viewer */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <section className="xl:col-span-8 glass-panel rounded-3xl overflow-hidden">
-          <div className="border-b border-white/[0.08] px-6 py-4 flex items-center justify-between">
+        <section className="xl:col-span-8 glass-panel rounded-[28px] overflow-hidden">
+          <div className="border-b border-white/20 px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Terminal className="h-4 w-4 text-sky-300" />
+              <Terminal className="h-4 w-4 text-white" />
               <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                 Controles Locales · Harden-Server2019.ps1 &amp; Auditar-Politicas.ps1
               </h2>
             </div>
-            <span className="font-mono text-xs text-sky-200">{auditControls.length} CONTROLES</span>
+            <span className="font-mono text-xs text-white/85">{auditControls.length} CONTROLES</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] bg-slate-950/40 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-white/20 bg-slate-950/25 font-mono text-[11px] uppercase tracking-wider text-white/80">
                   <th className="py-3 px-4">ID</th>
                   <th className="py-3 px-4">Control Evaluado</th>
                   <th className="py-3 px-4">ISO/IEC 27001:2022</th>
                   <th className="py-3 px-4">NIST SP 800-53 Rev. 5</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07] text-xs">
+              <tbody className="divide-y divide-white/15 text-xs">
                 {auditControls.map((ctrl) => (
-                  <tr key={ctrl.id} className="hover:bg-white/[0.03] transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-sky-200 whitespace-nowrap">
+                  <tr key={ctrl.id} className="hover:bg-white/10 transition-colors">
+                    <td className="py-3 px-4 font-mono font-semibold text-white whitespace-nowrap">
                       {ctrl.id}
                     </td>
-                    <td className="py-3 px-4 text-slate-200">{ctrl.control}</td>
-                    <td className="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">{ctrl.iso27001}</td>
-                    <td className="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">{ctrl.nist80053}</td>
+                    <td className="py-3 px-4 text-white/95">{ctrl.control}</td>
+                    <td className="py-3 px-4 font-mono text-white/85 whitespace-nowrap">{ctrl.iso27001}</td>
+                    <td className="py-3 px-4 font-mono text-white/85 whitespace-nowrap">{ctrl.nist80053}</td>
                   </tr>
                 ))}
               </tbody>
@@ -412,42 +408,42 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
           </div>
         </section>
 
-        <section className="xl:col-span-4 glass-panel rounded-3xl flex flex-col justify-between overflow-hidden">
+        <section className="xl:col-span-4 glass-panel rounded-[28px] flex flex-col justify-between overflow-hidden">
           <div>
-            <div className="border-b border-white/[0.08] px-6 py-4 flex items-center justify-between">
+            <div className="border-b border-white/20 px-6 py-4 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                 Policy-as-Code Offline
               </h2>
-              <span className="font-mono text-xs rounded-lg border border-emerald-300/35 bg-emerald-400/15 text-emerald-100 px-2.5 py-0.5 font-semibold">
+              <span className="font-mono text-xs rounded-full border border-emerald-200/55 bg-emerald-400/25 text-white px-2.5 py-0.5 font-semibold">
                 4/4 PASS
               </span>
             </div>
-            <div className="p-6 space-y-4 text-xs text-slate-300">
+            <div className="p-6 space-y-4 text-xs text-white/90">
               <p>
-                Módulo declarativo en <code className="font-mono text-sky-200">iac/azure-policy/</code> con UUIDs
-                parametrizables (<code className="font-mono text-sky-200">az policy set-definition list</code> en cloud)
-                validado offline mediante <code className="font-mono text-sky-200">mock_provider &quot;azurerm&quot;</code>.
+                Módulo declarativo en <code className="font-mono text-white">iac/azure-policy/</code> con UUIDs
+                parametrizables (<code className="font-mono text-white">az policy set-definition list</code> en cloud)
+                validado offline mediante <code className="font-mono text-white">mock_provider &quot;azurerm&quot;</code>.
               </p>
-              <div className="space-y-1.5 font-mono text-[11px] rounded-2xl bg-slate-950/55 border border-white/[0.09] p-4 text-emerald-200">
+              <div className="space-y-1.5 font-mono text-[11px] rounded-2xl glass-inset p-4 text-emerald-200">
                 <p>✓ run &quot;resource_group_scope&quot; ... pass</p>
                 <p>✓ run &quot;subscription_scope&quot; ... pass</p>
                 <p>✓ run &quot;reject_invalid_subresource_scope&quot; ... pass</p>
                 <p>✓ run &quot;reject_invalid_initiative_uuid&quot; ... pass</p>
               </div>
               <div className="space-y-1.5 pt-1">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-white/70">
                   Iniciativas parametrizables (DoNotEnforce)
                 </p>
-                <p className="font-mono text-[11px] text-slate-200">
+                <p className="font-mono text-[11px] text-white">
                   ISO 27001:2022 · 5e4ff661-23bf-42fa-8e3a-309a55091cc7
                 </p>
-                <p className="font-mono text-[11px] text-slate-200">
+                <p className="font-mono text-[11px] text-white">
                   NIST 800-53 R5 · 179d1daa-458f-4e47-8086-2a68d0d6c38f
                 </p>
               </div>
             </div>
           </div>
-          <div className="border-t border-white/[0.08] px-6 py-3 bg-slate-950/35 font-mono text-[11px] text-slate-400">
+          <div className="border-t border-white/20 px-6 py-3 bg-slate-950/20 font-mono text-[11px] text-white/80">
             IIS ARR (sin iisnode) + Sensor L7 Post-TLS (v2_security_events.jsonl)
           </div>
         </section>

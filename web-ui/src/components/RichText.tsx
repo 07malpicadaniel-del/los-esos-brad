@@ -12,7 +12,7 @@ function renderCodeSegments(segment: string, keyPrefix: string): React.ReactNode
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="font-mono text-[0.86em] font-normal rounded-md bg-white/[0.08] border border-white/[0.14] px-1.5 py-0.5 text-sky-200"
+          className="font-mono text-[0.86em] font-normal rounded-lg bg-slate-950/35 border border-white/30 px-1.5 py-0.5 text-white"
         >
           {part.slice(1, -1)}
         </code>
@@ -40,7 +40,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className }) => {
           return (
             <code
               key={idx}
-              className="font-mono text-[0.86em] rounded-md bg-white/[0.08] border border-white/[0.14] px-1.5 py-0.5 text-sky-200"
+              className="font-mono text-[0.86em] rounded-lg bg-slate-950/35 border border-white/30 px-1.5 py-0.5 text-white"
             >
               {tok.slice(1, -1)}
             </code>
@@ -48,7 +48,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className }) => {
         }
         if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
           return (
-            <em key={idx} className="italic text-slate-300">
+            <em key={idx} className="italic text-white/85">
               {renderCodeSegments(tok.slice(1, -1), `i-${idx}`)}
             </em>
           );

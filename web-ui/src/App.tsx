@@ -90,35 +90,36 @@ export default function App() {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen aegis-ambient-bg text-slate-50 relative flex flex-col lg:flex-row">
-      {/* Orbes decorativos suaves fijos */}
+    <div className="min-h-screen aegis-ambient-bg text-white relative flex flex-col lg:flex-row">
+      {/* Formas luminosas abstractas detrás del cristal para realzar backdrop-filter */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
-        <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-sky-500/15 blur-[130px]" />
-        <div className="absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-indigo-500/14 blur-[140px]" />
-        <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-emerald-400/10 blur-[130px]" />
+        <div className="absolute -top-24 -left-16 h-[30rem] w-[30rem] rounded-full bg-slate-200/20 blur-[110px]" />
+        <div className="absolute top-[18%] right-[8%] h-[28rem] w-[28rem] rounded-full bg-sky-300/22 blur-[120px]" />
+        <div className="absolute bottom-[-10%] left-[28%] h-[26rem] w-[34rem] rounded-full bg-indigo-300/22 blur-[120px]" />
+        <div className="absolute top-[55%] left-[4%] h-72 w-72 rounded-full bg-white/14 blur-[95px]" />
       </div>
 
-      {/* Floating Glass Sidebar */}
+      {/* Floating Liquid Glass Sidebar */}
       <aside className="lg:w-72 lg:shrink-0 p-3 lg:p-4 lg:sticky lg:top-0 lg:h-screen flex flex-col">
-        <div className="glass-panel rounded-2xl flex-1 flex flex-col justify-between overflow-hidden">
+        <div className="glass-panel rounded-[26px] flex-1 flex flex-col justify-between overflow-hidden">
           <div>
-            <div className="px-5 py-5 border-b border-white/[0.08]">
+            <div className="px-5 py-5 border-b border-white/20">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-xl bg-sky-400/15 border border-sky-300/30 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.2)]">
-                  <Shield className="h-4 w-4 text-sky-300" />
+                <div className="h-10 w-10 rounded-2xl glass-pill-active flex items-center justify-center">
+                  <Shield className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <span className="font-semibold text-sm tracking-tight text-white block">
                     Aegis Clinical SOC
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/75">
                     LSTI2318 · 100% LOCAL
                   </span>
                 </div>
               </div>
             </div>
 
-            <nav className="p-2.5 flex lg:flex-col gap-1.5 overflow-x-auto" aria-label="Navegación principal">
+            <nav className="p-3 flex lg:flex-col gap-1.5 overflow-x-auto" aria-label="Navegación principal">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = route === item.route;
@@ -127,21 +128,21 @@ export default function App() {
                     key={item.route}
                     type="button"
                     onClick={() => navigate(item.route)}
-                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs transition-all whitespace-nowrap ${
+                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs transition-all whitespace-nowrap ${
                       active
-                        ? 'bg-white/[0.14] text-white font-semibold border border-white/[0.20] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_24px_-12px_rgba(56,189,248,0.45)]'
-                        : 'text-slate-300 border border-transparent hover:bg-white/[0.06] hover:text-white'
+                        ? 'glass-pill-active text-white font-semibold'
+                        : 'text-white/80 border border-transparent hover:bg-white/12 hover:border-white/25 hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-sky-300' : 'text-slate-400'}`} />
+                      <Icon className="h-4 w-4 shrink-0 text-white" />
                       <span>{item.label}</span>
                     </span>
                     <kbd
-                      className={`hidden lg:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded-md border ${
+                      className={`hidden lg:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded-lg border ${
                         active
-                          ? 'border-sky-300/40 bg-sky-400/15 text-sky-200'
-                          : 'border-white/[0.08] bg-white/[0.03] text-slate-500'
+                          ? 'border-white/50 bg-white/25 text-white'
+                          : 'border-white/20 bg-white/10 text-white/75'
                       }`}
                     >
                       {item.shortcut}
@@ -152,23 +153,23 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="hidden lg:block p-4 m-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2 font-mono text-[11px] text-slate-400">
+          <div className="hidden lg:block p-4 m-3 rounded-2xl glass-inset space-y-2 font-mono text-[11px] text-white/80">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)]" />
                 RED AISLADA
               </span>
-              <span className="text-slate-200">192.168.56.0/24</span>
+              <span className="text-white font-medium">192.168.56.0/24</span>
             </div>
             <div className="flex items-center justify-between">
               <span>EVIDENCIAS VM</span>
-              <span className="text-sky-200 font-semibold">
+              <span className="text-white font-semibold">
                 {evidences.disponibles}/{evidences.total}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span>ATAJOS</span>
-              <span className="text-slate-300">Teclas 1–6</span>
+              <span className="text-white">Teclas 1–6</span>
             </div>
           </div>
         </div>
