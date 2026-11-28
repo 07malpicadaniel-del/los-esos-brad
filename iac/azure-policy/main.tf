@@ -16,11 +16,11 @@ locals {
   initiatives = {
     clinica-iso27001 = {
       name = "ISO/IEC 27001 2022"
-      guid = "5e4ff661-23bf-42fa-8e3a-309a55091cc7"
+      guid = var.iso27001_initiative_id
     }
     clinica-nist53r5 = {
       name = "NIST SP 800-53 Rev. 5"
-      guid = "179d1daa-458f-4e47-8086-2a68d0d6c38f"
+      guid = var.nist80053_initiative_id
     }
   }
 }

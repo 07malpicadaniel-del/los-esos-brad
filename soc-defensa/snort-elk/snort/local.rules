@@ -18,3 +18,7 @@ alert tcp any any -> $HOME_NET $SMB_PORTS (msg:"CLINICA-SOC Trafico SMBv1 anomal
 # SID 1000004: Trafico HTTP sin cifrar hacia endpoints clinicos o de autenticacion
 # Alerta cuando se accede en texto claro por HTTP hacia /api/pacientes o /api/auth/
 alert tcp any any -> $HOME_NET $HTTP_PORTS (msg:"CLINICA-SOC Trafico HTTP sin cifrar hacia API clinica"; flow:to_server,established; content:"HTTP/1."; pcre:"/^(GET|POST|PUT|DELETE)\s+\/api\/(pacientes|auth)/i"; classtype:policy-violation; metadata:mitre_attck T1040, control C04_C09; sid:1000004; rev:1;)
+
+# SID 1000005: Rafagas anomalas de conexiones o escaneo sobre HTTPS (TCP/443)
+# Complementa la inspeccion L7 post-TLS de v2-hardened (v2_security_events.jsonl)
+alert tcp any any -> $HOME_NET $HTTPS_PORTS (msg:"CLINICA-SOC Rafaga anomala de conexiones / escaneo sobre TCP 443 (HTTPS)"; flags:S; detection_filter:track by_src, count 15, seconds 10; classtype:attempted-recon; metadata:mitre_attck T1595, control C09; sid:1000005; rev:1;)

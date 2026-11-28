@@ -51,3 +51,13 @@ run "reject_invalid_subresource_scope" {
 
   expect_failures = [var.scope_id]
 }
+
+run "reject_invalid_initiative_uuid" {
+  command = plan
+
+  variables {
+    iso27001_initiative_id = "not-a-valid-uuid"
+  }
+
+  expect_failures = [var.iso27001_initiative_id]
+}

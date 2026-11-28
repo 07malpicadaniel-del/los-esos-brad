@@ -74,7 +74,8 @@ const QA_SCENARIOS: QaScenario[] = [
     v2Status: 200,
     v2Summary: 'MITIGADO · Consulta estrictamente parametrizada (0 fuga)',
     v2Body: JSON.stringify({ version: 'v2-hardened', count: 0, data: [] }, null, 2),
-    mitigation: 'Parámetros enlazados request.input(@search) en mssql / prepared statements (?) en sqlite.'
+    mitigation:
+      'Parámetros enlazados request.input(@search) en mssql / prepared statements (?) en sqlite + alerta post-TLS L7_SQLI_ATTEMPT en logs/v2_security_events.jsonl.'
   },
   {
     id: 'idor',
@@ -105,7 +106,8 @@ const QA_SCENARIOS: QaScenario[] = [
       null,
       2
     ),
-    mitigation: 'Validación estricta owner_user_id === req.user.sub para rol paciente (403 Forbidden).'
+    mitigation:
+      'Validación estricta owner_user_id === req.user.sub para rol paciente (403 Forbidden) + evento L7_IDOR_FORBIDDEN en logs/v2_security_events.jsonl.'
   },
   {
     id: 'jwt-login',
@@ -415,22 +417,24 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
                 Policy-as-Code Offline
               </h2>
               <span className="font-mono text-xs bg-[#FAFAFA] text-[#09090B] px-2 py-0.5 font-semibold">
-                3/3 PASS
+                4/4 PASS
               </span>
             </div>
             <div className="p-5 space-y-4 text-xs text-[#A1A1AA]">
               <p>
-                Módulo declarativo en <code className="font-mono text-[#FAFAFA]">iac/azure-policy/</code> validado
-                localmente sin credenciales cloud mediante <code className="font-mono text-[#FAFAFA]">mock_provider "azurerm"</code>.
+                Módulo declarativo en <code className="font-mono text-[#FAFAFA]">iac/azure-policy/</code> con UUIDs
+                parametrizables (<code className="font-mono text-[#FAFAFA]">az policy set-definition list</code> en cloud)
+                validado offline mediante <code className="font-mono text-[#FAFAFA]">mock_provider &quot;azurerm&quot;</code>.
               </p>
               <div className="space-y-2 font-mono text-[11px] bg-[#09090B] border border-[#27272A] p-3.5 text-[#D4D4D8]">
                 <p>✓ run &quot;resource_group_scope&quot; ... pass</p>
                 <p>✓ run &quot;subscription_scope&quot; ... pass</p>
                 <p>✓ run &quot;reject_invalid_subresource_scope&quot; ... pass</p>
+                <p>✓ run &quot;reject_invalid_initiative_uuid&quot; ... pass</p>
               </div>
               <div className="space-y-1.5 pt-1">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#71717A]">
-                  Iniciativas declaradas (DoNotEnforce)
+                  Iniciativas parametrizables (DoNotEnforce)
                 </p>
                 <p className="font-mono text-[11px] text-[#D4D4D8]">
                   ISO 27001:2022 · 5e4ff661-23bf-42fa-8e3a-309a55091cc7
@@ -442,7 +446,7 @@ export const ControlsView: React.FC<ControlsViewProps> = ({ auditControls }) => 
             </div>
           </div>
           <div className="border-t border-[#27272A] px-5 py-3 bg-[#09090B] font-mono text-[11px] text-[#71717A]">
-            Compatibilidad IIS: Reverse Proxy ARR (sin iisnode)
+            IIS ARR (sin iisnode) + Sensor L7 Post-TLS (v2_security_events.jsonl)
           </div>
         </section>
       </div>

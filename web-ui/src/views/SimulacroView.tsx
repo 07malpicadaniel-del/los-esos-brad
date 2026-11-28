@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, FileCheck2, Play, Radar, RotateCcw, Shield, Square } from 'lucide-react';
+import { Activity, FileCheck2, Layers, Play, Radar, RotateCcw, Shield, Square } from 'lucide-react';
 import type { SnortRule } from '../types';
 
 interface SimulacroViewProps {
@@ -7,18 +7,24 @@ interface SimulacroViewProps {
 }
 
 const PHASES = [
-  { id: 0, code: 'FASE 01', title: 'Detección y Visibilidad SOC', metric: 'Snort IDS + ELK' },
-  { id: 1, code: 'FASE 02', title: 'Contención MITRE D3FEND (D3-DF)', metric: '278 ms total' },
+  { id: 0, code: 'FASE 01', title: 'Detección Dual (Snort + Sensor L7 Post-TLS)', metric: '5 SIDs + JSONL' },
+  { id: 1, code: 'FASE 02', title: 'Contención MITRE D3FEND (D3-DF)', metric: '< 300 ms (Sandbox)' },
   { id: 2, code: 'FASE 03', title: 'Recuperación Veeam + SHA-256', metric: '100% INTEGRO' }
 ];
 
+const D3FEND_EVENTS_BENCHMARK = [
+  { event: 'Changed', detect: '13 ms', contain: '86 ms', total: '290 ms', detail: 'Test-CanaryTrigger.ps1 escribe línea benigna en señuelo' },
+  { event: 'Renamed', detect: '14 ms', contain: '72 ms', total: '131 ms', detail: 'Registra OldFullPath -> FullPath sin asumir ruta original' },
+  { event: 'Deleted', detect: '13 ms', contain: '64 ms', total: '120 ms', detail: 'Maneja archivo inexistente con Test-Path sin excepciones' }
+];
+
 const D3FEND_STEPS = [
-  { t: '0 ms', actor: 'Test-CanaryTrigger.ps1', action: 'Escribe [QA_CANARY_MODIFICATION_TEST] en 00_AAA_Pacientes_VIP.xlsx (sandbox)' },
-  { t: '3 ms', actor: 'Honeytoken-Watcher.ps1', action: 'FileSystemWatcher detecta evento Changed (MTTD = 3 ms) e invoca Playbook-Contencion.ps1' },
-  { t: '28 ms', actor: '1-AislamientoRed', action: 'Disable-NetAdapter -Name Ethernet -Confirm:$false (aísla host de la subred)' },
-  { t: '52 ms', actor: '2-FirewallBloqueo', action: 'Reglas Inbound y Outbound Block en Windows Defender Firewall contra AttackerIP' },
-  { t: '85 ms', actor: '3-ContencionAD', action: 'Disable-ADAccount (cuentas comprometidas) + Set-ADUser -ChangePasswordAtLogon $true + guía krbtgt' },
-  { t: '278 ms', actor: 'Log Forense JSON', action: 'Cierre de ejecución end-to-end (MTTR playbook: 94 ms) · incidente.log + honeytoken_d3fend.log' }
+  { t: '0 ms', actor: 'Evento FS (Changed / Renamed / Deleted)', action: 'Modificación, renombre o eliminación sobre 00_AAA_Pacientes_VIP.xlsx en C:\\Clinica\\Expedientes_Test' },
+  { t: '~13 ms', actor: 'Honeytoken-Watcher.ps1', action: 'Cola de eventos FileSystemWatcher (EventDetectLatencyMs >= 0) dispara Playbook-Contencion.ps1' },
+  { t: 'Paso 1', actor: '1-AislamientoRed', action: 'Disable-NetAdapter -Name Ethernet -Confirm:$false (aísla host de la subred 192.168.56.0/24)' },
+  { t: 'Paso 2', actor: '2-FirewallBloqueo', action: 'Reglas Inbound y Outbound Block en Windows Defender Firewall contra AttackerIP' },
+  { t: 'Paso 3', actor: '3-ContencionAD (CSPRNG 24 chars)', action: 'Disable-ADAccount + Set-ADAccountPassword -Reset (24 chars CSPRNG, nunca en texto plano) + ChangePasswordAtLogon + guía krbtgt' },
+  { t: 'Paso 4', actor: '4-InvalidacionSesiones + JWT', action: 'Cierre activo con quser/logoff + klist -lh 0 -li 0x3e7 purge + rotación JWT_SECRET / TOKEN_VERSION en v2-hardened' }
 ];
 
 const INTEGRITY_ROWS = [
@@ -43,11 +49,11 @@ const INTEGRITY_ROWS = [
 ];
 
 const COMPARISON_ROWS = [
-  { dim: 'MTTD (Tiempo medio de detección)', manual: 'Minutos a horas (revisión manual de logs)', d3fend: '3 ms en sandbox (evento inmediato de FS)' },
-  { dim: 'MTTR (Contención automática)', manual: 'Intervención manual secuencial por operador', d3fend: '94 ms playbook / 278 ms end-to-end' },
-  { dim: 'Impacto en expedientes', manual: 'Múltiples directorios y cuentas expuestas', d3fend: 'Acotado al archivo señuelo inicial' },
-  { dim: 'Dependencia de firmas', manual: 'Alta (requiere firma previa del payload)', d3fend: 'Nula (detección comportamental D3-DF)' },
-  { dim: 'Costo de licenciamiento', manual: 'Alto (SIEM/SOAR comercial en nube)', d3fend: '$0 (100% local: PowerShell, Snort, Veeam FREE)' }
+  { dim: 'MTTD (EventDetectLatencyMs)', manual: 'Minutos a horas (revisión manual)', d3fend: '13–14 ms (Benchmark Sandbox) · VM: Pendiente' },
+  { dim: 'MTTR (ContainmentDurationMs)', manual: 'Intervención manual secuencial', d3fend: '64–86 ms / < 300 ms total (Benchmark Sandbox) · VM: Pendiente' },
+  { dim: 'Impacto en expedientes y sesiones', manual: 'Múltiples directorios y tokens activos', d3fend: 'Señuelo aislado + reset CSPRNG + purga Kerberos/JWT' },
+  { dim: 'Dependencia de firmas / visibilidad TLS', manual: 'Alta (ciego ante HTTPS y 0-day)', d3fend: 'Snort (red/443/SMB) + Sensor L7 Post-TLS + D3-DF comportamental' },
+  { dim: 'Costo de licenciamiento', manual: 'Alto (SIEM/SOAR comercial en nube)', d3fend: '$0 (100% local: PowerShell, Snort, Veeam FREE, Node.js)' }
 ];
 
 export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
@@ -83,7 +89,7 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
       <div className="border-b border-[#27272A] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
-            FASE 3 · TELEMETRÍA SNORT/ELK, MITRE D3FEND Y RECUPERACIÓN SHA-256
+            AEGIS CLINICAL SOC · DETECCIÓN DUAL, MITRE D3FEND Y RECUPERACIÓN SHA-256
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA]">
             Simulacro SOC e Innovación MITRE D3FEND
@@ -128,14 +134,42 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
           })}
         </div>
 
-        {/* Phase 1: Detection */}
+        {/* Phase 1: Dual Detection */}
         {activePhase === 0 && (
           <div className="p-6 space-y-5">
+            {/* Dual Architecture Callout */}
+            <div className="border border-[#3F3F46] bg-[#09090B] p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA] flex items-center gap-1.5">
+                  <Radar className="h-3.5 w-3.5" /> Capa de Red · Snort IDS
+                </p>
+                <p className="text-xs text-[#A1A1AA]">
+                  Inspecciona SMBv1/MS17-010 (TCP 445), HTTP legado (`v1-baseline`) y ráfagas anómalas sobre TCP/443 (`SID 1000001`–`1000005`).
+                </p>
+              </div>
+              <div className="space-y-1 md:border-l md:border-[#27272A] md:pl-4">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA] flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5" /> Capa L7 Post-TLS · v2-hardened
+                </p>
+                <p className="text-xs text-[#A1A1AA]">
+                  <code className="font-mono text-[#D4D4D8]">securityTelemetry.js</code> inspecciona tráfico descifrado tras IIS/TLS y escribe <code className="font-mono text-[#D4D4D8]">logs/v2_security_events.jsonl</code> ante SQLi e IDOR 401/403.
+                </p>
+              </div>
+              <div className="space-y-1 md:border-l md:border-[#27272A] md:pl-4">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#FAFAFA]">
+                  Correlación · Filebeat → ELK
+                </p>
+                <p className="text-xs text-[#A1A1AA]">
+                  Ingesta unificada de <code className="font-mono text-[#D4D4D8]">alert_fast.log</code>, <code className="font-mono text-[#D4D4D8]">v2_security_events.jsonl</code> (NDJSON) y logs de respuesta en <code className="font-mono text-[#D4D4D8]">aegis-clinical-soc-*</code>.
+                </p>
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Radar className="h-4 w-4 text-[#FAFAFA]" />
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
-                  Reglas Activas · soc-defensa/snort-elk/snort/local.rules
+                  Reglas Activas · soc-defensa/snort-elk/snort/local.rules ({snortRules.length} SIDs)
                 </h2>
               </div>
               <span className="font-mono text-xs text-[#71717A]">
@@ -176,12 +210,28 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-[#FAFAFA]" />
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-[#FAFAFA]">
-                  Flujo Automatizado · MITRE D3FEND D3-DF (Decoy File) + SOAR Ligero
+                  Flujo Automatizado · MITRE D3FEND D3-DF + Reset CSPRNG + Invalidación de Sesiones
                 </h2>
               </div>
-              <span className="font-mono text-xs border border-[#3F3F46] px-2.5 py-0.5 text-[#FAFAFA]">
-                MTTD 3 ms · MTTR 94 ms · Total 278 ms
+              <span className="font-mono text-[11px] border border-[#3F3F46] px-2.5 py-0.5 text-[#FAFAFA]">
+                BENCHMARK SANDBOX: &lt; 300 ms · VM: PENDIENTE
               </span>
+            </div>
+
+            {/* 3-Event Matrix */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {D3FEND_EVENTS_BENCHMARK.map((ev) => (
+                <div key={ev.event} className="border border-[#27272A] bg-[#09090B] p-4 space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="bg-[#FAFAFA] text-[#09090B] px-2 py-0.5 font-semibold">{ev.event}</span>
+                    <span className="text-[#FAFAFA]">{ev.total}</span>
+                  </div>
+                  <p className="font-mono text-[11px] text-[#A1A1AA]">
+                    MTTD: {ev.detect} · MTTR: {ev.contain} (Sandbox)
+                  </p>
+                  <p className="text-xs text-[#71717A]">{ev.detail}</p>
+                </div>
+              ))}
             </div>
 
             <div className="relative border-l border-[#3F3F46] ml-3 space-y-4 pl-6">
@@ -191,7 +241,7 @@ export const SimulacroView: React.FC<SimulacroViewProps> = ({ snortRules }) => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-[#FAFAFA]">{step.actor}</span>
                     <span className="font-mono text-xs text-[#A1A1AA] border border-[#27272A] px-2 py-0.5">
-                      T + {step.t}
+                      {step.t}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-[#D4D4D8]">{step.action}</p>

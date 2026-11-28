@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Search, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Info, Search, ShieldCheck } from 'lucide-react';
 import type { MatrizRow, RouteId } from '../types';
 
 interface ComplianceViewProps {
@@ -50,11 +50,21 @@ export const ComplianceView: React.FC<ComplianceViewProps> = ({ matriz, onNaviga
     <div className="space-y-8">
       <div className="border-b border-[#27272A] pb-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
-          GOBERNANZA Y AUDITORÍA LOCAL · ISO/IEC 27001:2022 · NIST SP 800-53 REV. 5 · HIPAA · LFPDPPP
+          AEGIS CLINICAL SOC · ISO/IEC 27001:2022 (ED. 3) + AMD 1:2024 · NIST SP 800-53 REV. 5 · HIPAA · LFPDPPP
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA]">
           Cumplimiento Normativo Multi-Marco
         </h1>
+      </div>
+
+      {/* ISO/IEC 27001 Clarification Note */}
+      <div className="border border-[#3F3F46] bg-[#111113] p-4 flex items-start gap-3">
+        <Info className="h-4 w-4 text-[#FAFAFA] shrink-0 mt-0.5" />
+        <p className="text-xs text-[#D4D4D8] leading-relaxed">
+          <strong className="text-[#FAFAFA]">Nota normativa ISO/IEC 27001:</strong> La edición vigente oficial
+          publicada por ISO es <strong className="text-[#FAFAFA]">ISO/IEC 27001:2022 (Edición 3, octubre 2022) con Enmienda 1:2024 (febrero 2024)</strong>.
+          La referencia <code className="font-mono bg-[#09090B] border border-[#27272A] px-1.5 py-0.5 text-[#FAFAFA]">ISO 27001:2025</code> del enunciado del escenario se mapea técnicamente contra dicha versión vigente oficial (a confirmar con el docente).
+        </p>
       </div>
 
       {/* Before vs After Audit Panel */}
@@ -106,10 +116,10 @@ export const ComplianceView: React.FC<ComplianceViewProps> = ({ matriz, onNaviga
               </span>
               <CheckCircle2 className="h-4 w-4 text-[#FAFAFA]" />
             </div>
-            <p className="font-mono text-2xl font-semibold text-[#FAFAFA]">3 / 3 PASS</p>
+            <p className="font-mono text-2xl font-semibold text-[#FAFAFA]">4 / 4 PASS</p>
             <p className="text-xs text-[#A1A1AA]">
-              Validación offline con <code className="font-mono text-[#FAFAFA]">terraform test</code> sobre
-              iniciativas oficiales ISO 27001:2022 y NIST SP 800-53 Rev. 5 en modo DoNotEnforce.
+              Validación offline con <code className="font-mono text-[#FAFAFA]">terraform test</code> y UUIDs
+              parametrizables (verificables con <code className="font-mono text-[#FAFAFA]">az policy set-definition list</code> en suscripciones activas).
             </p>
           </div>
           <div className="border-t border-[#27272A] pt-3 font-mono text-[11px] text-[#71717A]">

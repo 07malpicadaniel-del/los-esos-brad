@@ -48,7 +48,13 @@ const TOPOLOGY_NODES: TopologyNode[] = [
     os: 'Hipervisor Host-Only / Red Interna (sin salida a Internet)',
     services: ['Captura promiscua para Snort (NET_ADMIN/NET_RAW)', 'Aislamiento L2/L3 sin conectividad cloud'],
     scripts: ['soc-defensa/snort-elk/snort/local.rules', 'soc-defensa/snort-elk/snort/snort.conf'],
-    controls: ['SID 1000001 (SQLi)', 'SID 1000002 (IDOR)', 'SID 1000003 (SMBv1/MS17-010)', 'SID 1000004 (HTTP texto claro)']
+    controls: [
+      'SID 1000001 (SQLi HTTP)',
+      'SID 1000002 (IDOR HTTP)',
+      'SID 1000003 (SMBv1/MS17-010)',
+      'SID 1000004 (HTTP texto claro)',
+      'SID 1000005 (Ráfagas TCP/443)'
+    ]
   },
   {
     id: 'dc-clinic',
@@ -56,7 +62,14 @@ const TOPOLOGY_NODES: TopologyNode[] = [
     ip: '192.168.56.10',
     role: 'Controlador de Dominio + API + BD + Respaldo',
     os: 'Windows Server 2019 (build 17763)',
-    services: ['AD DS (clinica.local)', 'IIS + URL Rewrite / ARR', 'SQL Server 2019 Express (ClinicaDB)', 'Windows Defender Firewall + SCHANNEL TLS 1.2+', 'Veeam Agent FREE', 'Honeytoken D3-DF Watcher'],
+    services: [
+      'AD DS (clinica.local)',
+      'IIS + URL Rewrite / ARR + Sensor L7 Post-TLS (v2_security_events.jsonl)',
+      'SQL Server 2019 Express (ClinicaDB)',
+      'Windows Defender Firewall + SCHANNEL TLS 1.2+',
+      'Veeam Agent FREE',
+      'Honeytoken D3-DF Watcher (Changed/Renamed/Deleted)'
+    ],
     scripts: [
       'iac/windows-dsc/Harden-Server2019.ps1',
       'iac/compliance-local/Auditar-Politicas.ps1',
@@ -139,14 +152,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
       <div className="border-b border-[#27272A] pb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
-            LSTI2318 · PROYECTO FINAL · LABORATORIO 100% LOCAL (AIR-GAPPED)
+            LSTI2318 · LABORATORIO 100% LOCAL (AIR-GAPPED)
           </p>
           <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight text-[#FAFAFA]">
-            Defensa Integral de Expedientes Clínicos
+            Aegis Clinical SOC
           </h1>
           <p className="mt-2 text-sm text-[#A1A1AA] max-w-2xl">
-            Exhibición técnica y ejecutiva de arquitectura defensiva en Windows Server 2019, API endurecida,
-            monitoreo Snort/ELK, contención automatizada MITRE D3FEND y cumplimiento multi-marco.
+            Arquitectura Defensiva, Respuesta a Incidentes y Cumplimiento Clínico — Windows Server 2019,
+            API endurecida con telemetría L7 post-TLS, Snort/ELK, MITRE D3FEND y cumplimiento multi-marco.
           </p>
         </div>
         <button
@@ -166,9 +179,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
             <span className="font-mono text-xs uppercase tracking-wider">Pruebas Automatizadas</span>
             <CheckCircle2 className="h-4 w-4 text-[#FAFAFA]" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-[#FAFAFA]">23 / 23</p>
+          <p className="mt-3 font-mono text-3xl font-semibold text-[#FAFAFA]">27 / 27</p>
           <p className="mt-2 text-xs text-[#A1A1AA]">
-            Terraform (3) · PS 5.1/7+ (13) · Node QA (7)
+            Terraform (4) · PS 5.1/7+ (15) · Node QA (8)
           </p>
         </div>
 
@@ -177,9 +190,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
             <span className="font-mono text-xs uppercase tracking-wider">Contención D3FEND</span>
             <Clock className="h-4 w-4 text-[#FAFAFA]" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-semibold text-[#FAFAFA]">278 ms</p>
-          <p className="mt-2 font-mono text-xs text-[#A1A1AA]">
-            MTTD: 3 ms · MTTR: 94 ms (sandbox)
+          <p className="mt-3 font-mono text-3xl font-semibold text-[#FAFAFA]">&lt; 300 ms</p>
+          <p className="mt-2 font-mono text-[11px] text-[#A1A1AA]">
+            Benchmark Sandbox (3 eventos) · VM: Pendiente
           </p>
         </div>
 
@@ -354,7 +367,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ evidences, onNavigat
                   fill={selectedNodeId === 'bridge-tap' ? '#3F3F46' : '#71717A'}
                   fontSize="10"
                 >
-                  SID 1000001–1000004
+                  SID 1000001–1000005
                 </text>
               </g>
 

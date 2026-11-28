@@ -3,6 +3,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const jwt = require('../v2-hardened/node_modules/jsonwebtoken');
 
@@ -25,6 +26,8 @@ async function stopServer(server, db) {
 
 describe('Comparativa QA de seguridad: v1-baseline vs. v2-hardened (DB_MODE=sqlite)', () => {
   const JWT_SECRET = 'test-secret-clinica-lab-2026-strict-32chars';
+  const telemetryTempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clinica-v2-telemetry-'));
+  const telemetryLogPath = path.join(telemetryTempDir, 'v2_security_events.jsonl');
   let v1;
   let v2;
 
@@ -35,7 +38,8 @@ describe('Comparativa QA de seguridad: v1-baseline vs. v2-hardened (DB_MODE=sqli
       jwtSecret: JWT_SECRET,
       jwtExpiresIn: '15m',
       rateLimitMax: 500,
-      loginRateLimitMax: 100
+      loginRateLimitMax: 100,
+      telemetryLogPath
     });
 
     const v1Net = await startServer(v1Instance.app);
@@ -47,6 +51,7 @@ describe('Comparativa QA de seguridad: v1-baseline vs. v2-hardened (DB_MODE=sqli
   after(async () => {
     await stopServer(v1.server, v1.db);
     await stopServer(v2.server, v2.db);
+    fs.rmSync(telemetryTempDir, { recursive: true, force: true });
   });
 
   it('v1-baseline expone expedientes sin JWT ni control de propietario (brecha heredada)', async () => {
@@ -176,6 +181,30 @@ describe('Comparativa QA de seguridad: v1-baseline vs. v2-hardened (DB_MODE=sqli
       headers: { Authorization: `Bearer ${token}` }
     });
     assert.equal(badId.status, 400);
+  });
+
+  it('v2-hardened emite telemetria L7 post-TLS en v2_security_events.jsonl ante SQLi e intentos IDOR 403', () => {
+    assert.ok(fs.existsSync(telemetryLogPath), 'Debe crearse v2_security_events.jsonl');
+    const lines = fs
+      .readFileSync(telemetryLogPath, 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((l) => JSON.parse(l));
+
+    const sqliEvents = lines.filter((e) => e.event_type === 'L7_SQLI_ATTEMPT');
+    const idorEvents = lines.filter((e) => e.event_type === 'L7_IDOR_FORBIDDEN' && e.status === 403);
+
+    assert.ok(sqliEvents.length >= 1, 'Debe registrar al menos un evento L7_SQLI_ATTEMPT');
+    assert.ok(idorEvents.length >= 1, 'Debe registrar al menos un evento L7_IDOR_FORBIDDEN (403)');
+
+    for (const ev of [...sqliEvents, ...idorEvents]) {
+      assert.equal(ev.severity, 'HIGH');
+      assert.ok(typeof ev.ip === 'string' && ev.ip.length > 0);
+      assert.ok(typeof ev.path === 'string' && ev.path.startsWith('/api/'));
+      assert.ok(typeof ev.timestamp === 'string' && ev.timestamp.includes('T'));
+      assert.ok(typeof ev.mitre_tactic === 'string' && ev.mitre_tactic.includes('T'));
+    }
   });
 
   it('clinica_api_tests.json es un JSON valido de Postman v2.1 con pruebas pm.test', () => {

@@ -3,8 +3,10 @@
     Sensor defensivo MITRE D3FEND (D3-DF Decoy File) con contencion automatizada.
 .DESCRIPTION
     Crea (si no existe) el archivo senuelo 00_AAA_Pacientes_VIP.xlsx dentro de -WatchPath,
-    monitorea eventos Changed, Renamed y Deleted mediante System.IO.FileSystemWatcher,
-    invoca automaticamente Playbook-Contencion.ps1 y calcula MTTD y MTTR en milisegundos.
+    monitorea eventos Changed, Renamed y Deleted mediante System.IO.FileSystemWatcher
+    (cola de eventos sin perdida entre iteraciones), invoca automaticamente Playbook-Contencion.ps1
+    y mide con Stopwatch dos metricas inequivocas y no negativas:
+    EventDetectLatencyMs (MTTD) y ContainmentDurationMs (MTTR).
     Compatible con Windows PowerShell 5.1 y PowerShell 7+.
 #>
 [CmdletBinding()]
@@ -22,6 +24,8 @@ param(
     [string[]]$CompromisedUsers = @('svc.api.clinica'),
 
     [string[]]$AdminAccountsToRotate = @('Administrator'),
+
+    [string]$ApiEnvPath = '',
 
     [string]$LogPath = 'C:\Clinica\Logs\honeytoken_d3fend.log',
 
@@ -68,6 +72,7 @@ function Write-WatcherLog {
 }
 
 $watcher = $null
+$sourceIds = @()
 
 try {
     [IO.Directory]::CreateDirectory($WatchPath) | Out-Null
@@ -102,12 +107,23 @@ try {
 
     $watcher = New-Object System.IO.FileSystemWatcher
     $watcher.Path = $WatchPath
-    $watcher.Filter = $DecoyFileName
+    $watcher.Filter = '*'
     $watcher.IncludeSubdirectories = $false
     $watcher.NotifyFilter = [IO.NotifyFilters]::LastWrite -bor [IO.NotifyFilters]::FileName -bor [IO.NotifyFilters]::Size
+
+    $runTag = [Guid]::NewGuid().ToString('N').Substring(0, 8)
+    $idChanged = "D3DF_Changed_$runTag"
+    $idRenamed = "D3DF_Renamed_$runTag"
+    $idDeleted = "D3DF_Deleted_$runTag"
+    $sourceIds = @($idChanged, $idRenamed, $idDeleted)
+
+    Register-ObjectEvent -InputObject $watcher -EventName Changed -SourceIdentifier $idChanged | Out-Null
+    Register-ObjectEvent -InputObject $watcher -EventName Renamed -SourceIdentifier $idRenamed | Out-Null
+    Register-ObjectEvent -InputObject $watcher -EventName Deleted -SourceIdentifier $idDeleted | Out-Null
+
     $watcher.EnableRaisingEvents = $true
 
-    Write-WatcherLog -Message "Honeytoken Watcher D3-DF activo sobre '$decoyFullPath' (SingleShot=$SingleShot, DryRun=$DryRun)." -Path $LogPath
+    Write-WatcherLog -Message "Honeytoken Watcher D3-DF activo sobre '$decoyFullPath' (Changed/Renamed/Deleted, SingleShot=$SingleShot, DryRun=$DryRun)." -Path $LogPath
 
     if (-not [string]::IsNullOrWhiteSpace($ReadyFile)) {
         $readyParent = Split-Path -Path $ReadyFile -Parent
@@ -117,76 +133,113 @@ try {
         [IO.File]::WriteAllText($ReadyFile, (Get-IsoTimestampMs), [System.Text.UTF8Encoding]::new($false))
     }
 
-    $watchTypes = [IO.WatcherChangeTypes]::Changed -bor [IO.WatcherChangeTypes]::Renamed -bor [IO.WatcherChangeTypes]::Deleted
     $deadline = $null
     if ($TimeoutSeconds -gt 0) {
         $deadline = [DateTimeOffset]::Now.AddSeconds($TimeoutSeconds)
     }
 
     while ($true) {
-        $waitMs = 500
-        if ($null -ne $deadline) {
-            $remainingMs = [int]($deadline - [DateTimeOffset]::Now).TotalMilliseconds
-            if ($remainingMs -le 0) {
-                Write-WatcherLog -Message "Tiempo de espera agotado (${TimeoutSeconds}s) sin eventos sobre '$DecoyFileName'." -Path $LogPath
-                if ($SingleShot) {
-                    exit 2
-                }
-                break
+        if ($null -ne $deadline -and [DateTimeOffset]::Now -ge $deadline) {
+            Write-WatcherLog -Message "Tiempo de espera agotado (${TimeoutSeconds}s) sin eventos sobre '$DecoyFileName'." -Path $LogPath
+            if ($SingleShot) {
+                exit 2
             }
-            if ($remainingMs -lt $waitMs) {
-                $waitMs = $remainingMs
-            }
+            break
         }
 
-        $change = $watcher.WaitForChanged($watchTypes, $waitMs)
-        if ($change.TimedOut) {
+        $evt = Wait-Event -Timeout 1
+        if ($null -eq $evt) {
+            continue
+        }
+        Remove-Event -EventIdentifier $evt.EventIdentifier -ErrorAction SilentlyContinue
+
+        if ($evt.SourceIdentifier -notin $sourceIds) {
             continue
         }
 
-        # T0: Deteccion del evento no autorizado
-        $t0 = [DateTimeOffset]::Now
-        $swContainment = [System.Diagnostics.Stopwatch]::StartNew()
-        $changeType = [string]$change.ChangeType
-        $affectedName = if (-not [string]::IsNullOrWhiteSpace($change.Name)) { $change.Name } else { $DecoyFileName }
-
-        # Estimar MTTD respecto a la marca de escritura del archivo si aun existe
-        $mttdMs = 0
-        if (Test-Path -LiteralPath $decoyFullPath -PathType Leaf) {
-            $fileWriteUtc = (Get-Item -LiteralPath $decoyFullPath).LastWriteTimeUtc
-            $deltaMs = [int64][math]::Round(($t0.UtcDateTime - $fileWriteUtc).TotalMilliseconds)
-            if ($deltaMs -ge 0 -and $deltaMs -lt 60000) {
-                $mttdMs = $deltaMs
-            }
+        $eventArgs = $evt.SourceEventArgs
+        $changeType = [string]$eventArgs.ChangeType
+        $eventName = if ($null -ne $eventArgs.Name) { [string]$eventArgs.Name } else { '' }
+        $eventOldName = ''
+        if ($eventArgs -is [System.IO.RenamedEventArgs] -and $null -ne $eventArgs.OldName) {
+            $eventOldName = [string]$eventArgs.OldName
         }
 
-        Write-WatcherLog -Message "ALERTA D3FEND [D3-DF] -> Evento '$changeType' detectado en '$affectedName' a T0=$($t0.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')) (MTTD=${mttdMs} ms)" -Path $LogPath
+        # Filtrar unicamente eventos que afecten al archivo senuelo objetivo
+        if ($eventName -ine $DecoyFileName -and $eventOldName -ine $DecoyFileName) {
+            continue
+        }
 
-        # Invocar Playbook-Contencion.ps1
+        # T0: Recepcion del evento en watcher y cronometro hasta disparo del playbook
+        $swDetect = [System.Diagnostics.Stopwatch]::StartNew()
+        $t0 = [DateTimeOffset]::Now
+        $eventGenDeltaMs = [int64][math]::Round(($t0.UtcDateTime - $evt.TimeGenerated.ToUniversalTime()).TotalMilliseconds)
+        if ($eventGenDeltaMs -lt 0 -or $eventGenDeltaMs -gt 5000) {
+            $eventGenDeltaMs = 0
+        }
+
+        $oldFullPath = $decoyFullPath
+        $currentFullPath = $decoyFullPath
+        $eventDetail = $decoyFullPath
+
+        if ($changeType -eq 'Renamed' -and $eventArgs -is [System.IO.RenamedEventArgs]) {
+            $oldFullPath = [string]$eventArgs.OldFullPath
+            $currentFullPath = [string]$eventArgs.FullPath
+            $eventDetail = "$oldFullPath -> $currentFullPath"
+        } elseif ($changeType -eq 'Deleted') {
+            $currentFullPath = '(eliminado)'
+            $eventDetail = "$decoyFullPath (eliminado)"
+        } elseif ($null -ne $eventArgs.FullPath) {
+            $currentFullPath = [string]$eventArgs.FullPath
+            $eventDetail = $currentFullPath
+        }
+
+        # Verificar existencia con Test-Path antes de consultar metadatos
+        $fileStillExists = $false
+        if ($changeType -ne 'Deleted' -and -not [string]::IsNullOrWhiteSpace($currentFullPath)) {
+            $fileStillExists = Test-Path -LiteralPath $currentFullPath -PathType Leaf
+        }
+
+        $swDetect.Stop()
+        $eventDetectLatencyMs = $eventGenDeltaMs + [int64]$swDetect.ElapsedMilliseconds
+        if ($eventDetectLatencyMs -lt 0) { $eventDetectLatencyMs = 0 }
+
+        Write-WatcherLog -Message "ALERTA D3FEND [D3-DF] -> Evento '$changeType' en '$eventDetail' a T0=$($t0.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')) (EventDetectLatencyMs=${eventDetectLatencyMs} ms)" -Path $LogPath
+
+        # Medir ContainmentDurationMs (MTTR) desde disparo de Playbook-Contencion.ps1 hasta finalizacion
+        $swContainment = [System.Diagnostics.Stopwatch]::StartNew()
         $playbookSummary = & $PlaybookPath `
             -AdapterName $AdapterName `
             -AttackerIP $AttackerIP `
             -CompromisedUsers $CompromisedUsers `
             -AdminAccountsToRotate $AdminAccountsToRotate `
+            -ApiEnvPath $ApiEnvPath `
             -LogPath $PlaybookLogPath `
             -DryRun:$DryRun `
             -PassThru
-
-        # T1: Contencion completada
         $swContainment.Stop()
+
         $t1 = [DateTimeOffset]::Now
-        $mttrMs = [int64]$swContainment.ElapsedMilliseconds
+        $containmentDurationMs = [int64]$swContainment.ElapsedMilliseconds
+        if ($containmentDurationMs -lt 0) { $containmentDurationMs = 0 }
+        $totalMs = $eventDetectLatencyMs + $containmentDurationMs
 
         $reportObj = [PSCustomObject]@{
-            Technique       = 'MITRE D3FEND D3-DF (Decoy File)'
-            DecoyFile       = $decoyFullPath
-            EventType       = $changeType
-            T0_Detection    = $t0.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')
-            T1_Containment  = $t1.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')
-            MTTD_ms         = $mttdMs
-            MTTR_ms         = $mttrMs
-            PlaybookMode    = $playbookSummary.Mode
-            PlaybookStatus  = $playbookSummary.OverallStatus
+            Technique             = 'MITRE D3FEND D3-DF (Decoy File)'
+            DecoyFile             = $decoyFullPath
+            EventType             = $changeType
+            OldPath               = $oldFullPath
+            CurrentPath           = $currentFullPath
+            FileStillExists       = $fileStillExists
+            T0_Detection          = $t0.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')
+            T1_Containment        = $t1.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')
+            EventDetectLatencyMs  = $eventDetectLatencyMs
+            ContainmentDurationMs = $containmentDurationMs
+            MTTD_ms               = $eventDetectLatencyMs
+            MTTR_ms               = $containmentDurationMs
+            TotalMs               = $totalMs
+            PlaybookMode          = $playbookSummary.Mode
+            PlaybookStatus        = $playbookSummary.OverallStatus
         }
 
         Write-Host ''
@@ -209,6 +262,9 @@ try {
     Write-WatcherLog -Message "ERROR en Honeytoken-Watcher: $($_.Exception.Message)" -Path $LogPath
     exit 1
 } finally {
+    foreach ($sid in $sourceIds) {
+        Unregister-Event -SourceIdentifier $sid -ErrorAction SilentlyContinue
+    }
     if ($null -ne $watcher) {
         $watcher.EnableRaisingEvents = $false
         $watcher.Dispose()

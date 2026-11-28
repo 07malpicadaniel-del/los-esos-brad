@@ -30,5 +30,13 @@
     "metadata": "mitre_attck T1040, control C04_C09",
     "header": "alert tcp any any -> $HOME_NET $HTTP_PORTS",
     "raw": "alert tcp any any -> $HOME_NET $HTTP_PORTS (msg:\"CLINICA-SOC Trafico HTTP sin cifrar hacia API clinica\"; flow:to_server,established; content:\"HTTP/1.\"; pcre:\"/^(GET|POST|PUT|DELETE)\\s+\\/api\\/(pacientes|auth)/i\"; classtype:policy-violation; metadata:mitre_attck T1040, control C04_C09; sid:1000004; rev:1;)"
+  },
+  {
+    "sid": 1000005,
+    "msg": "CLINICA-SOC Rafaga anomala de conexiones / escaneo sobre TCP 443 (HTTPS)",
+    "classtype": "attempted-recon",
+    "metadata": "mitre_attck T1595, control C09",
+    "header": "alert tcp any any -> $HOME_NET $HTTPS_PORTS",
+    "raw": "alert tcp any any -> $HOME_NET $HTTPS_PORTS (msg:\"CLINICA-SOC Rafaga anomala de conexiones / escaneo sobre TCP 443 (HTTPS)\"; flags:S; detection_filter:track by_src, count 15, seconds 10; classtype:attempted-recon; metadata:mitre_attck T1595, control C09; sid:1000005; rev:1;)"
   }
 ]

@@ -7,6 +7,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { createDatabase } = require('./db');
 const { createAuthMiddleware } = require('./middleware/auth');
+const { createSecurityTelemetryMiddleware } = require('./middleware/securityTelemetry');
 
 const DEFAULT_DEV_SECRET = 'clinica-lab-jwt-secret-local-only-2026-change-in-vm';
 
@@ -28,6 +29,11 @@ function createApp(options = {}) {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(express.json({ limit: '16kb' }));
+  app.use(
+    createSecurityTelemetryMiddleware({
+      telemetryLogPath: options.telemetryLogPath
+    })
+  );
 
   const generalLimiter = rateLimit({
     windowMs: Number(options.rateLimitWindowMs || process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000),

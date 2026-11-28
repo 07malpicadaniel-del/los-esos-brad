@@ -98,11 +98,11 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <Shield className="h-4 w-4 text-[#FAFAFA]" />
               <span className="font-mono text-sm font-semibold tracking-tight text-[#FAFAFA]">
-                los-esos-brad
+                Aegis Clinical SOC
               </span>
             </div>
             <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#71717A]">
-              BLUE TEAM · 100% LOCAL
+              LSTI2318 · 100% LOCAL
             </p>
           </div>
 

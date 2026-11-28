@@ -132,7 +132,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({ slides, evid
           <div className="space-y-5">
             <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A]">
-                LOS-ESOS-BRAD · LSTI2318
+                AEGIS CLINICAL SOC · LSTI2318
               </span>
               <span className="font-mono text-xs text-[#71717A]">
                 {String(slide.index).padStart(2, '0')} / {String(total).padStart(2, '0')}

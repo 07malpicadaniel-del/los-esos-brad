@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-    Prueba de integracion local para Honeytoken-Watcher.ps1 + Test-CanaryTrigger.ps1 + Playbook-Contencion.ps1.
-    Verifica disparo de contencion automatica en < 2000 ms y escritura de logs forenses (PowerShell 5.1 y 7+).
+    Pruebas de integracion local para Honeytoken-Watcher.ps1 + Test-CanaryTrigger.ps1 + Playbook-Contencion.ps1.
+    Verifica los 3 eventos reales del archivo senuelo (Changed, Renamed y Deleted) en sandbox temporal,
+    confirmando EventDetectLatencyMs >= 0, ContainmentDurationMs >= 0, TotalMs < 2000 ms y logs forenses.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -49,8 +50,14 @@ function Invoke-TestCase {
     }
 }
 
-Invoke-TestCase 'Honeytoken-Watcher (-SingleShot -DryRun) detecta Test-CanaryTrigger y contiene en < 2000 ms' {
-    $tempRoot = Join-Path -Path ([IO.Path]::GetTempPath()) -ChildPath ('d3fend-int-' + [Guid]::NewGuid().ToString('N'))
+function Invoke-WatcherScenario {
+    param(
+        [Parameter(Mandatory)][string]$ScenarioTag,
+        [Parameter(Mandatory)][string]$ExpectedEventType,
+        [Parameter(Mandatory)][scriptblock]$TriggerAction
+    )
+
+    $tempRoot = Join-Path -Path ([IO.Path]::GetTempPath()) -ChildPath ("d3fend-$ScenarioTag-" + [Guid]::NewGuid().ToString('N'))
     $watchDir = Join-Path -Path $tempRoot -ChildPath 'Expedientes_Test'
     $logDir = Join-Path -Path $tempRoot -ChildPath 'Logs'
     $watcherLog = Join-Path -Path $logDir -ChildPath 'honeytoken_d3fend.log'
@@ -80,52 +87,83 @@ Invoke-TestCase 'Honeytoken-Watcher (-SingleShot -DryRun) detecta Test-CanaryTri
 
         $proc = Start-Process -FilePath $pwshExe -ArgumentList $argList -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
 
-        # Esperar de forma determinista a que FileSystemWatcher este listo
         $readyWait = [System.Diagnostics.Stopwatch]::StartNew()
         while (-not (Test-Path -LiteralPath $readyFile) -and $readyWait.ElapsedMilliseconds -lt 10000) {
             if ($proc.HasExited) {
                 $errOut = if (Test-Path -LiteralPath $stderrFile) { Get-Content -LiteralPath $stderrFile -Raw } else { '' }
-                throw "Honeytoken-Watcher salio prematuramente con codigo $($proc.ExitCode). Stderr: $errOut"
+                throw "Honeytoken-Watcher salio prematuramente ($($proc.ExitCode)). Stderr: $errOut"
             }
-            Start-Sleep -Milliseconds 50
+            Start-Sleep -Milliseconds 40
         }
         Assert-True (Test-Path -LiteralPath $readyFile) 'El watcher escribio el marcador ReadyFile'
-        # Pequena holgura para que entre en WaitForChanged
         Start-Sleep -Milliseconds 150
 
-        # Disparar modificacion inocua y medir reaccion end-to-end
-        $reactionSw = [System.Diagnostics.Stopwatch]::StartNew()
-        $canaryOut = & $pwshExe -NoProfile -File $canaryScript -TargetPath $watchDir -AllowTempSandbox 2>&1
-        Assert-Equal $LASTEXITCODE 0 "Test-CanaryTrigger debe retornar 0 (salida: $($canaryOut -join '; '))"
+        $decoyFile = Join-Path -Path $watchDir -ChildPath '00_AAA_Pacientes_VIP.xlsx'
+        Assert-True (Test-Path -LiteralPath $decoyFile -PathType Leaf) 'Archivo senuelo creado por watcher'
 
+        $reactionSw = [System.Diagnostics.Stopwatch]::StartNew()
+        & $TriggerAction $watchDir $decoyFile
         $exited = $proc.WaitForExit(10000)
         $reactionSw.Stop()
-        Assert-True $exited 'Honeytoken-Watcher debe terminar en modo SingleShot'
-        Assert-Equal $proc.ExitCode 0 'Honeytoken-Watcher debe salir con codigo 0'
+
+        Assert-True $exited "Honeytoken-Watcher ($ExpectedEventType) debe terminar en modo SingleShot"
+        Assert-Equal $proc.ExitCode 0 "Honeytoken-Watcher ($ExpectedEventType) debe salir con codigo 0"
 
         $endToEndMs = [int64]$reactionSw.ElapsedMilliseconds
-        Write-Host "  -> Tiempo end-to-end (trigger -> contencion completa): ${endToEndMs} ms"
-        Assert-True ($endToEndMs -lt 2000) "La contencion automatica debe completarse en < 2000 ms (obtenido: ${endToEndMs} ms)"
+        Assert-True ($endToEndMs -lt 2000) "Reaccion end-to-end ($ExpectedEventType) debe ser < 2000 ms (obtenido: ${endToEndMs} ms)"
 
-        # Verificar log forense del watcher y del playbook
         Assert-True (Test-Path -LiteralPath $watcherLog) 'Log honeytoken_d3fend.log creado'
         Assert-True (Test-Path -LiteralPath $playbookLog) 'Log incidente.log creado'
 
         $watcherLines = Get-Content -LiteralPath $watcherLog
         $jsonLine = @($watcherLines | Where-Object { $_ -match 'D3FEND_JSON:\s*(\{.+\})$' })[0]
-        Assert-True (-not [string]::IsNullOrWhiteSpace($jsonLine)) 'Log forense contiene linea D3FEND_JSON'
+        Assert-True (-not [string]::IsNullOrWhiteSpace($jsonLine)) 'Log forense contiene D3FEND_JSON'
 
         $null = $jsonLine -match 'D3FEND_JSON:\s*(\{.+\})$'
         $parsed = $Matches[1] | ConvertFrom-Json
-        Write-Host "  -> Reporte D3FEND: Event=$($parsed.EventType), MTTD=$($parsed.MTTD_ms) ms, MTTR=$($parsed.MTTR_ms) ms, Status=$($parsed.PlaybookStatus)"
-        Assert-Equal $parsed.PlaybookStatus 'SUCCESS' 'Playbook reporta SUCCESS'
-        Assert-True ([int64]$parsed.MTTR_ms -lt 2000) "MTTR_ms debe ser < 2000 ms (obtenido: $($parsed.MTTR_ms))"
+
+        Assert-Equal $parsed.EventType $ExpectedEventType "EventType debe ser $ExpectedEventType"
+        Assert-Equal $parsed.PlaybookStatus 'SUCCESS' 'PlaybookStatus debe ser SUCCESS'
+        Assert-True ([int64]$parsed.EventDetectLatencyMs -ge 0) 'EventDetectLatencyMs >= 0'
+        Assert-True ([int64]$parsed.ContainmentDurationMs -ge 0) 'ContainmentDurationMs >= 0'
+        Assert-True ([int64]$parsed.TotalMs -lt 2000) "TotalMs < 2000 ms (obtenido: $($parsed.TotalMs))"
+
+        Write-Host "  -> [$ExpectedEventType] EndToEnd=${endToEndMs} ms | MTTD=$($parsed.EventDetectLatencyMs) ms | MTTR=$($parsed.ContainmentDurationMs) ms | Old=$($parsed.OldPath) | Cur=$($parsed.CurrentPath)"
+        return $parsed
     } finally {
         if ($null -ne $proc -and -not $proc.HasExited) {
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
         }
         if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
     }
+}
+
+Invoke-TestCase 'Evento Changed (Test-CanaryTrigger.ps1) dispara contencion en < 2000 ms sin excepciones' {
+    $res = Invoke-WatcherScenario -ScenarioTag 'changed' -ExpectedEventType 'Changed' -TriggerAction {
+        param($WatchDir, $DecoyFile)
+        $out = & $pwshExe -NoProfile -File $canaryScript -TargetPath $WatchDir -AllowTempSandbox 2>&1
+        Assert-Equal $LASTEXITCODE 0 "Test-CanaryTrigger retorno $LASTEXITCODE ($($out -join '; '))"
+    }
+    Assert-Equal $res.FileStillExists $true 'Archivo sigue existiendo en evento Changed'
+}
+
+Invoke-TestCase 'Evento Renamed registra OldPath -> CurrentPath y contiene en < 2000 ms sin excepciones' {
+    $res = Invoke-WatcherScenario -ScenarioTag 'renamed' -ExpectedEventType 'Renamed' -TriggerAction {
+        param($WatchDir, $DecoyFile)
+        $renamedTarget = Join-Path -Path $WatchDir -ChildPath '00_AAA_Pacientes_VIP_renombrado.xlsx'
+        Move-Item -LiteralPath $DecoyFile -Destination $renamedTarget -Force
+    }
+    Assert-True ($res.CurrentPath -match '00_AAA_Pacientes_VIP_renombrado\.xlsx$') 'CurrentPath refleja nuevo nombre'
+    Assert-True ($res.OldPath -match '00_AAA_Pacientes_VIP\.xlsx$') 'OldPath conserva ruta original'
+}
+
+Invoke-TestCase 'Evento Deleted maneja archivo inexistente limpiamente y contiene en < 2000 ms' {
+    $res = Invoke-WatcherScenario -ScenarioTag 'deleted' -ExpectedEventType 'Deleted' -TriggerAction {
+        param($WatchDir, $DecoyFile)
+        Remove-Item -LiteralPath $DecoyFile -Force
+    }
+    Assert-Equal $res.FileStillExists $false 'FileStillExists es false tras Deleted'
+    Assert-Equal $res.CurrentPath '(eliminado)' 'CurrentPath marcado como (eliminado)'
 }
 
 Write-Host ''

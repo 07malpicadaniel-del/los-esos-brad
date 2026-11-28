@@ -10,6 +10,20 @@ filebeat.inputs:
     fields_under_root: true
 
   - type: filestream
+    id: clinica-v2-l7-telemetry
+    enabled: true
+    paths:
+      - /var/log/clinica-api/v2_security_events.jsonl
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          add_error_key: true
+    fields:
+      source_component: api-v2-l7-post-tls
+      lab_network: "192.168.56.0/24"
+    fields_under_root: true
+
+  - type: filestream
     id: clinica-playbook-logs
     enabled: true
     paths:
@@ -21,8 +35,8 @@ filebeat.inputs:
 
 output.elasticsearch:
   hosts: ["http://elasticsearch:9200"]
-  index: "clinica-soc-%{+yyyy.MM.dd}"
+  index: "aegis-clinical-soc-%{+yyyy.MM.dd}"
 
 setup.ilm.enabled: false
-setup.template.name: "clinica-soc"
-setup.template.pattern: "clinica-soc-*"
+setup.template.name: "aegis-clinical-soc"
+setup.template.pattern: "aegis-clinical-soc-*"

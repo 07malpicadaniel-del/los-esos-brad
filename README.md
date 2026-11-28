@@ -1,6 +1,8 @@
-# Defensa de expedientes clínicos en Windows Server 2019
+# Aegis Clinical SOC
 
-Laboratorio académico de LSTI2318 ejecutado en un entorno **100% local y aislado (air-gapped)** sobre la red `192.168.56.0/24` (sin Azure Arc ni suscripción cloud activa). Los arquitectos revisan el código y ejecutan las pruebas en máquinas virtuales con datos ficticios.
+**Arquitectura Defensiva, Respuesta a Incidentes y Cumplimiento Clínico — LSTI2318**
+
+Laboratorio académico ejecutado en un entorno **100% local y aislado (air-gapped)** sobre la red `192.168.56.0/24` (sin Azure Arc ni suscripción cloud activa). Los arquitectos revisan el código y ejecutan las pruebas en máquinas virtuales con datos ficticios.
 
 | Ruta | Contenido |
 | --- | --- |

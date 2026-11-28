@@ -1,4 +1,6 @@
-# Guía Operativa del Laboratorio (100% Local y Aislado)
+# Aegis Clinical SOC — Guía Operativa del Laboratorio (100% Local y Aislado)
+
+**Arquitectura Defensiva, Respuesta a Incidentes y Cumplimiento Clínico — LSTI2318**
 
 Runbook paso a paso para que los dos arquitectos ejecuten el ejercicio completo en la red aislada `192.168.56.0/24` y capturen las **14 evidencias oficiales** en orden cronológico sin depender de servicios en la nube.
 
@@ -133,10 +135,10 @@ node src\server.js
 
 ## Bloque 5 — Simulacro de Respuesta a Incidentes (3 Fases)
 
-### Fase 5.1 — Detección y Visibilidad SOC
-- Desde `RED-SOC-01`, generar tráfico de prueba controlado contra `DC-CLINIC-01` para verificar las reglas IDS (`SID 1000001`–`1000004`) y correlacionar hora, origen y evento de host.
+### Fase 5.1 — Detección y Visibilidad SOC (Arquitectura Dual)
+- Desde `RED-SOC-01`, generar tráfico de prueba controlado contra `DC-CLINIC-01` para verificar las 5 reglas IDS de Snort (`SID 1000001`–`1000005`: HTTP legado, SMBv1 y ráfagas anómalas sobre TCP/443) y confirmar la telemetría L7 post-TLS en `api-clinica/v2-hardened/logs/v2_security_events.jsonl` (ingestable en ELK vía Filebeat).
 - **Notas operativas para los arquitectos:** documentar aquí la fecha/hora sincronizada, el origen de la sonda controlada de API/red/SMB en el laboratorio aislado y la correlación con el Visor de Eventos de Seguridad (`4624`/`4625`) en `DC-CLINIC-01`.
-- **Capturar `evidencias/07_alerta_soc.png`**: alerta de Snort (`logs/alert_fast.log` o Kibana) correlacionable con el host.
+- **Capturar `evidencias/07_alerta_soc.png`**: alerta de Snort (`logs/alert_fast.log` o Kibana) y/o evento post-TLS `v2_security_events.jsonl` correlacionable con el host.
 
 ### Fase 5.2 — Contención e Innovación Defensiva (MITRE D3FEND `D3-DF`)
 1. En **DC-CLINIC-01** (Consola 1 — Administrador), iniciar el watcher sobre el archivo señuelo `00_AAA_Pacientes_VIP.xlsx` (probar primero con `-DryRun`, luego en modo real durante el simulacro):

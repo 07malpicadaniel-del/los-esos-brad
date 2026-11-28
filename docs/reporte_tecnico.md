@@ -1,10 +1,12 @@
-# Defensa integral, respuesta a incidentes y cumplimiento ante un escenario inspirado en APT29 en infraestructura clínica
+# Aegis Clinical SOC
 
-**LSTI2318 · Proyecto final · Noviembre de 2026**
+**Arquitectura Defensiva, Respuesta a Incidentes y Cumplimiento Clínico — LSTI2318**
+
+**Proyecto final · Noviembre de 2026**
 
 **Integrantes** Daniel García Malpica Benítez y [Nombre del compañero]
 
-**Estado** Entorno ajustado a operación **100% local y aislada (air-gapped)** sin suscripción cloud activa ni Azure Arc. Las pruebas en máquinas virtuales corresponden a los dos arquitectos. [Repositorio del proyecto](https://github.com/07malpicadaniel-del/los-esos-brad)
+**Estado** Entorno ajustado a operación **100% local y aislada (air-gapped)** sin suscripción cloud activa ni Azure Arc. Las pruebas en máquinas virtuales corresponden a los dos arquitectos. [Repositorio técnico del proyecto](https://github.com/07malpicadaniel-del/los-esos-brad)
 
 ## 1. Análisis
 
@@ -57,12 +59,12 @@ Windows Server 2019 admite TLS 1.2 en Schannel. La línea base desactiva los pro
 | Autenticación y autorización | En `v2-hardened`, JWT con duración de 15 min, validación de firma, expiración, rol y titular (`owner_user_id`). Comprobar con dos identidades que sólo se accede al expediente permitido. | Fase 2 |
 | Transporte y aplicación | TLS 1.2 en IIS, certificado válido, contraseñas con `bcryptjs` y consultas SQL con parámetros enlazados. Verificar por separado negociación TLS, acceso, almacenamiento de credenciales y tratamiento literal de entradas. | Base Schannel en Fase 1 · Aplicación en Fase 2 |
 | Firewall de host | Permitir HTTPS desde la subred clínica y restringir SMB TCP/445 a los clientes aprobados preservando acceso a `SYSVOL`. Contrastar un cliente admitido y otro bloqueado. | Fase 1 |
-| Monitoreo y detección | Auditoría de inicios de sesión y validación de credenciales. Correlacionar después una alerta de Snort o ELK con el host y el reloj del ejercicio. | Auditoría en Fase 1 · Sensor en Fase 3 |
+| Monitoreo y detección | Arquitectura dual de defensa en profundidad: **Snort IDS** en capa de red (`SID 1000001`–`1000005`: SMBv1/MS17-010, HTTP legado y ráfagas anómalas TCP/443) + **Sensor L7 Post-TLS** en `v2-hardened` (`logs/v2_security_events.jsonl` para SQLi e IDOR tras terminación TLS) → ingesta unificada vía **Filebeat/ELK** y correlación con auditoría de host. | Auditoría en Fase 1 · Sensor dual en Fases 3 y 5.1 |
 | Infraestructura y cumplimiento local | Mantener el estado del servidor con `Harden-Server2019.ps1`, auditar localmente ISO/IEC 27001:2022 y NIST SP 800-53 Rev. 5 con `iac/compliance-local/Auditar-Politicas.ps1`, y validar offline el diseño declarativo *Policy-as-Code* de `iac/azure-policy/` mediante `terraform test` (mock provider). | Fase 1 (ajustada a 100% local) |
 
 ### 2.3 Respuesta y recuperación previstas
 
-El sensor o el archivo señuelo activado por el harness inocuo `Test-CanaryTrigger.ps1` (que únicamente escribe o renombra archivos dummy de texto dentro de `C:\Clinica\Expedientes_Test`) dará origen a la investigación. Durante el simulacro autorizado se comprobarán el aislamiento de red, el bloqueo del origen y el estado de las cuentas de laboratorio. Antes de modificar cualquier expediente de prueba, conservar un punto de restauración limpio y un manifiesto SHA-256 fuera del directorio de prueba. La recuperación requiere contrastar el conjunto restaurado con el original y registrar diferencias, archivos faltantes y archivos adicionales.
+El sensor o el archivo señuelo activado por el harness inocuo `Test-CanaryTrigger.ps1` (que únicamente escribe o renombra archivos dummy de texto dentro de `C:\Clinica\Expedientes_Test`) dará origen a la investigación. Durante el simulacro autorizado, `Playbook-Contencion.ps1` ejecuta aislamiento NIC (`Disable-NetAdapter`), bloqueo Firewall Inbound/Outbound, revocación de cuentas AD (`Disable-ADAccount`), **restablecimiento criptográfico CSPRNG de 24 caracteres** para cuentas privilegiadas (`Set-ADAccountPassword -Reset` + `ChangePasswordAtLogon` sin registrar contraseñas en texto plano), invalidación activa de sesiones (`quser`/`logoff`, `klist purge`) y rotación de `JWT_SECRET`/`TOKEN_VERSION` en `v2-hardened`, además de documentar la doble rotación de `krbtgt`. Antes de modificar cualquier expediente de prueba, conservar un punto de restauración limpio y un manifiesto SHA-256 fuera del directorio de prueba. La recuperación requiere contrastar el conjunto restaurado con el original y registrar diferencias, archivos faltantes y archivos adicionales.
 
 ## 3. Implementación (Fase 1 local y preparación de fases siguientes)
 
@@ -101,6 +103,8 @@ La siguiente tabla coincide **1:1** con el checklist de [README.md](../README.md
 
 La matriz vincula cada medida con controles del anexo A de ISO/IEC 27001:2022, NIST SP 800-53 Rev. 5, salvaguardas HIPAA y artículos de la LFPDPPP. Son correspondencias propuestas por el equipo. Los arquitectos deben evaluar suficiencia y aplicabilidad según el tratamiento de datos, la jurisdicción y los controles organizativos. HIPAA se usa como referencia académica. La aplicabilidad jurídica depende, entre otros factores, de si la organización es una entidad cubierta o un asociado de negocios. [Matriz de controles](matriz_cumplimiento.csv) · [HHS](https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html)
 
+> **Nota normativa ISO/IEC 27001:** La edición vigente oficial publicada por ISO es **ISO/IEC 27001:2022 (Edición 3, octubre 2022) con Enmienda 1:2024 (febrero 2024)**. La referencia `"ISO 27001:2025"` del enunciado del escenario se mapea técnicamente contra dicha edición oficial vigente (a confirmar con el docente).
+
 En México, el artículo 18 exige medidas de seguridad adecuadas al riesgo. El artículo 19 requiere informar inmediatamente a las personas titulares cuando una vulneración afecte significativamente sus derechos patrimoniales o morales. El artículo 20 trata la confidencialidad. Un registro de contención puede apoyar la evaluación del incidente. La notificación, si procede, exige una actuación adicional del responsable. [LFPDPPP vigente](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf)
 
 | Medición de cumplimiento local y Policy-as-Code | Inicial (13) | Post-hardening (14) |
@@ -113,7 +117,9 @@ En México, el artículo 18 exige medidas de seguridad adecuadas al riesgo. El a
 
 El diseño reserva un archivo señuelo (D3-DF) en `C:\Clinica\Expedientes_Test\`. El harness inocuo `Test-CanaryTrigger.ps1` (que únicamente escribe o renombra archivos dummy de texto dentro de esa carpeta) permitirá evaluar si el watcher y el señuelo anticipan la detección respecto al procedimiento manual. La evidencia debe identificar qué operación observó el sensor. [MITRE D3FEND · Decoy File](https://d3fend.mitre.org/technique/d3f:DecoyFile/)
 
-Comparar ambas estrategias con el mismo conjunto de prueba y relojes sincronizados. Medir detección desde el evento inicial hasta la primera alerta y contención desde esa alerta hasta confirmar el aislamiento. Informar por separado el tiempo de recuperación del servicio. Calcular medias sólo cuando haya varias corridas comparables.
+Comparar ambas estrategias con el mismo conjunto de prueba y relojes sincronizados. Medir detección desde el evento inicial hasta la primera alerta (`EventDetectLatencyMs` / MTTD) y contención desde esa alerta hasta confirmar el aislamiento (`ContainmentDurationMs` / MTTR). Informar por separado el tiempo de recuperación del servicio. Calcular medias sólo cuando haya varias corridas comparables.
+
+> **Transparencia de métricas:** En las pruebas automatizadas locales (`Honeytoken-D3FEND.Tests.ps1`, **Benchmark de Pruebas Automatizadas en Sandbox**), los tres eventos (`Changed`, `Renamed` y `Deleted`) completaron detección y contención en **`< 300 ms`** (`EventDetectLatencyMs` ≈ `13–14 ms`, `ContainmentDurationMs` ≈ `64–86 ms`). Los valores oficiales de infraestructura en la VM Windows Server 2019 se mantienen explícitamente como `[PENDIENTE_EVIDENCIA_LAB]`.
 
 | Medida | Respuesta manual | Respuesta al señuelo |
 | --- | --- | --- |
