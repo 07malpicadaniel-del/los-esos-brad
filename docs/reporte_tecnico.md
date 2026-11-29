@@ -4,7 +4,7 @@
 
 **Proyecto final · Noviembre de 2026**
 
-**Integrantes** Daniel García Malpica Benítez y [Nombre del compañero]
+**Integrantes** Daniel García Malpica Benítez y Erick Yahir Meza Hernández
 
 **Estado** Entorno ajustado a operación **100% local y aislada (air-gapped)** sin suscripción cloud activa ni Azure Arc. Las pruebas en máquinas virtuales corresponden a los dos arquitectos. [Repositorio técnico del proyecto](https://github.com/07malpicadaniel-del/los-esos-brad)
 

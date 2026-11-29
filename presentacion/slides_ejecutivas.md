@@ -48,7 +48,7 @@ style: |
 - **Contexto:** Clínica ficticia con AD DS, IIS + API REST y SQL Server 2019 Express en red aislada `192.168.56.0/24`
 - **Activos críticos:** `DC-CLINIC-01` (identidad y datos), `API-HISTORIALES` (acceso clínico), `DB-PACIENTES` (expedientes)
 - **Superficie de riesgo:** API heredada sin JWT/RBAC, exposición SMB/TLS y dependencia de contención manual
-- **Integrantes:** Daniel García Malpica Benítez y [Nombre del compañero] · Entorno 100% local
+- **Integrantes:** Daniel García Malpica Benítez y Erick Yahir Meza Hernández · Entorno 100% local
 
 <p class="evidencia">Evidencia de topología aislada: <a href="../evidencias/01_topologia_aislada.png">../evidencias/01_topologia_aislada.png</a></p>
 
