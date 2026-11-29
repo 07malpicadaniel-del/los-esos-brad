@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Info, Search, ShieldCheck } from 'lucide-react';
-import type { MatrizRow, RouteId } from '../types';
+import type { MatrizRow } from '../types';
 
 interface ComplianceViewProps {
   matriz: MatrizRow[];
-  onNavigate: (route: RouteId) => void;
+  onOpenEvidence: (repoPath: string) => void;
 }
 
 type FrameworkFilter = 'Todos' | 'ISO' | 'NIST' | 'HIPAA' | 'LFPDPPP';
@@ -17,7 +17,7 @@ const FRAMEWORKS: Array<{ id: FrameworkFilter; label: string }> = [
   { id: 'LFPDPPP', label: 'LFPDPPP' }
 ];
 
-export const ComplianceView: React.FC<ComplianceViewProps> = ({ matriz, onNavigate }) => {
+export const ComplianceView: React.FC<ComplianceViewProps> = ({ matriz, onOpenEvidence }) => {
   const [query, setQuery] = useState<string>('');
   const [framework, setFramework] = useState<FrameworkFilter>('Todos');
 
@@ -205,9 +205,9 @@ export const ComplianceView: React.FC<ComplianceViewProps> = ({ matriz, onNaviga
                         <button
                           key={ev}
                           type="button"
-                          onClick={() => onNavigate('/evidencias')}
+                          onClick={() => onOpenEvidence(ev)}
                           className="font-mono text-[10px] rounded-full glass-pill px-2 py-0.5 text-white transition-all"
-                          title={ev}
+                          title={`Abrir ${ev}`}
                         >
                           {ev.replace('evidencias/', '')}
                         </button>

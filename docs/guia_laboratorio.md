@@ -56,7 +56,7 @@ node src\server.js
    terraform fmt -check -recursive
    terraform test
    ```
-   - **Capturar `evidencias/13_auditoria_local_inicial.png`**: tabla inicial de `Auditar-Politicas.ps1` (estado *Non-Compliant* y porcentaje inicial) + salida `3 passed, 0 failed` de `terraform test`.
+   - **Capturar `evidencias/13_auditoria_local_inicial.png`**: tabla inicial de `Auditar-Politicas.ps1` (estado *Non-Compliant* y porcentaje inicial) + salida `4 passed, 0 failed` de `terraform test`.
 
 3. **Auditoría de brechas en `v1-baseline` (RED-SOC-01):**
    - Importar [api-clinica/postman/clinica_api_tests.json](../api-clinica/postman/clinica_api_tests.json) en Postman y ejecutar la carpeta `01 - v1-baseline`.

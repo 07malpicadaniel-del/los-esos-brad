@@ -9,5 +9,6 @@ crash*.log
 .env
 node_modules/
 dist/
+web-ui/public/evidencias/
 *.sqlite
 *.db

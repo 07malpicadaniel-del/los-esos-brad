@@ -13,6 +13,10 @@ const publicEvidenciasDir = path.join(webUiRoot, 'public', 'evidencias');
 fs.mkdirSync(dataDir, { recursive: true });
 fs.mkdirSync(publicEvidenciasDir, { recursive: true });
 
+function readNormalizedUtf8(filePath) {
+  return fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+}
+
 // ---------------------------------------------------------------------------
 // 1. Parser RFC-4180 CSV -> src/data/matriz.json
 // ---------------------------------------------------------------------------
@@ -64,7 +68,7 @@ function parseCsv(content) {
 }
 
 const matrizCsvPath = path.join(repoRoot, 'docs', 'matriz_cumplimiento.csv');
-const matrizRows = parseCsv(fs.readFileSync(matrizCsvPath, 'utf8'));
+const matrizRows = parseCsv(readNormalizedUtf8(matrizCsvPath));
 const matrizData = matrizRows.slice(1).map((cols) => ({
   id: cols[0] ?? '',
   control: cols[1] ?? '',
@@ -86,8 +90,19 @@ fs.writeFileSync(path.join(dataDir, 'matriz.json'), JSON.stringify(matrizData, n
 // ---------------------------------------------------------------------------
 // 2. Evidencias 01..14 -> public/evidencias/ + src/data/evidencias_status.json
 // ---------------------------------------------------------------------------
-const readmeContent = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
-const guiaContent = fs.readFileSync(path.join(repoRoot, 'docs', 'guia_laboratorio.md'), 'utf8');
+const readmeContent = readNormalizedUtf8(path.join(repoRoot, 'README.md'));
+const guiaContent = readNormalizedUtf8(path.join(repoRoot, 'docs', 'guia_laboratorio.md'));
+const evidenciasSourceDir = path.join(repoRoot, 'evidencias');
+
+// Indice case-insensitive de archivos fisicos en evidencias/ (soporta .PNG en Windows/Linux)
+const existingFilesByLower = new Map();
+if (fs.existsSync(evidenciasSourceDir)) {
+  for (const entry of fs.readdirSync(evidenciasSourceDir, { withFileTypes: true })) {
+    if (entry.isFile()) {
+      existingFilesByLower.set(entry.name.toLowerCase(), path.join(evidenciasSourceDir, entry.name));
+    }
+  }
+}
 
 const guiaMap = new Map();
 const guiaRegex = /^\|\s*(\d{2})\s*\|\s*`(evidencias\/\d{2}_[a-z0-9_]+\.png)`\s*\|\s*(.+?)\s*\|$/gm;
@@ -96,7 +111,7 @@ while ((gm = guiaRegex.exec(guiaContent)) !== null) {
   guiaMap.set(gm[2], gm[3].trim());
 }
 
-const readmeEvRegex = /^- \[.\]\s*`(evidencias\/(\d{2})_([a-z0-9_]+\.png))`\s*—\s*(.+)$/gm;
+const readmeEvRegex = /^- \[[ xX]\]\s*`(evidencias\/(\d{2})_([a-z0-9_]+\.png))`\s*—\s*(.+)$/gm;
 const evidenciasCatalog = [];
 let rm;
 while ((rm = readmeEvRegex.exec(readmeContent)) !== null) {
@@ -104,16 +119,16 @@ while ((rm = readmeEvRegex.exec(readmeContent)) !== null) {
   const numero = rm[2];
   const filename = `${numero}_${rm[3]}`;
   const descripcion = rm[4].trim();
-  const sourceFile = path.join(repoRoot, relPath);
+  const matchedSourceFile = existingFilesByLower.get(filename.toLowerCase()) ?? null;
   const destFile = path.join(publicEvidenciasDir, filename);
 
   let status = 'pendiente';
   let sizeBytes = 0;
 
-  if (fs.existsSync(sourceFile) && fs.statSync(sourceFile).isFile()) {
-    fs.copyFileSync(sourceFile, destFile);
+  if (matchedSourceFile && fs.existsSync(matchedSourceFile) && fs.statSync(matchedSourceFile).isFile()) {
+    fs.copyFileSync(matchedSourceFile, destFile);
     status = 'disponible';
-    sizeBytes = fs.statSync(sourceFile).size;
+    sizeBytes = fs.statSync(matchedSourceFile).size;
   } else if (fs.existsSync(destFile)) {
     fs.unlinkSync(destFile);
   }
@@ -153,9 +168,9 @@ fs.writeFileSync(
 // 3. Reglas Snort -> src/data/snort_rules.json
 // ---------------------------------------------------------------------------
 const snortPath = path.join(repoRoot, 'soc-defensa', 'snort-elk', 'snort', 'local.rules');
-const snortContent = fs.readFileSync(snortPath, 'utf8');
+const snortContent = readNormalizedUtf8(snortPath);
 const snortRules = snortContent
-  .split(/\r?\n/)
+  .split('\n')
   .map((l) => l.trim())
   .filter((l) => l.startsWith('alert '))
   .map((raw) => {
@@ -173,7 +188,7 @@ fs.writeFileSync(path.join(dataDir, 'snort_rules.json'), JSON.stringify(snortRul
 // 4. Controles de Auditar-Politicas.ps1 -> src/data/audit_controls.json
 // ---------------------------------------------------------------------------
 const auditPs1Path = path.join(repoRoot, 'iac', 'compliance-local', 'Auditar-Politicas.ps1');
-const auditPs1Content = fs.readFileSync(auditPs1Path, 'utf8');
+const auditPs1Content = readNormalizedUtf8(auditPs1Path);
 const controlRegex = /-Id\s+'([A-Z]+-\d{2})'\s+-Control\s+(?:'([^']+)'|"([^"]+)")\s+-ISO27001\s+'([^']+)'\s+-NIST80053\s+'([^']+)'/g;
 const controlsMap = new Map();
 let cm;
@@ -200,9 +215,9 @@ fs.writeFileSync(
 // 5. Slides ejecutivas Marp -> src/data/slides.json
 // ---------------------------------------------------------------------------
 const slidesPath = path.join(repoRoot, 'presentacion', 'slides_ejecutivas.md');
-const slidesRaw = fs.readFileSync(slidesPath, 'utf8');
+const slidesRaw = readNormalizedUtf8(slidesPath);
 const slidesBody = slidesRaw.replace(/^---[\s\S]*?---\s*/, '');
-const rawSlides = slidesBody.split(/\r?\n---\r?\n/);
+const rawSlides = slidesBody.split(/\n---\n/);
 
 const parsedSlides = rawSlides.map((block, index) => {
   const noteMatch = block.match(/<!--([\s\S]*?)-->/);
@@ -213,7 +228,7 @@ const parsedSlides = rawSlides.map((block, index) => {
   const presenterA = notesRaw.match(/-\s*Presentador A[^:]*:\s*([^\n]+)/)?.[1]?.trim() ?? '';
   const presenterB = notesRaw.match(/-\s*Presentador B[^:]*:\s*([^\n]+)/)?.[1]?.trim() ?? '';
 
-  const rawLines = visible.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const rawLines = visible.split('\n').filter((l) => l.trim().length > 0);
   let title = '';
   let subtitle = '';
   const bullets = [];

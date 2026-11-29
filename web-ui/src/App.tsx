@@ -53,6 +53,7 @@ function readRouteFromHash(): RouteId {
 
 export default function App() {
   const [route, setRoute] = useState<RouteId>(() => readRouteFromHash());
+  const [pendingEvidencePath, setPendingEvidencePath] = useState<string | null>(null);
 
   const matriz = matrizJson as MatrizRow[];
   const evidences = evidencesJson as EvidencesStatus;
@@ -64,6 +65,18 @@ export default function App() {
     setRoute(next);
     window.location.hash = next === '/' ? '' : `#${next}`;
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const openEvidence = useCallback(
+    (repoPath: string) => {
+      setPendingEvidencePath(repoPath);
+      navigate('/evidencias');
+    },
+    [navigate]
+  );
+
+  const clearPendingEvidence = useCallback(() => {
+    setPendingEvidencePath(null);
   }, []);
 
   useEffect(() => {
@@ -181,9 +194,17 @@ export default function App() {
           {route === '/' && <OverviewView evidences={evidences} onNavigate={navigate} />}
           {route === '/controles' && <ControlsView auditControls={auditControls} />}
           {route === '/simulacro' && <SimulacroView snortRules={snortRules} />}
-          {route === '/cumplimiento' && <ComplianceView matriz={matriz} onNavigate={navigate} />}
-          {route === '/evidencias' && <EvidencesView evidences={evidences} />}
-          {route === '/presentacion' && <PresentationView slides={slides} evidences={evidences} />}
+          {route === '/cumplimiento' && <ComplianceView matriz={matriz} onOpenEvidence={openEvidence} />}
+          {route === '/evidencias' && (
+            <EvidencesView
+              evidences={evidences}
+              initialEvidencePath={pendingEvidencePath}
+              onClearInitialEvidence={clearPendingEvidence}
+            />
+          )}
+          {route === '/presentacion' && (
+            <PresentationView slides={slides} evidences={evidences} onOpenEvidence={openEvidence} />
+          )}
         </div>
       </main>
     </div>

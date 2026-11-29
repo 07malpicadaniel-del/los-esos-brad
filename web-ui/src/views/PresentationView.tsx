@@ -21,6 +21,7 @@ import { RichText } from '../components/RichText';
 interface PresentationViewProps {
   slides: SlideData[];
   evidences: EvidencesStatus;
+  onOpenEvidence: (repoPath: string) => void;
 }
 
 const SLIDE_SECTION_LABELS = [
@@ -41,7 +42,7 @@ function formatTimer(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export const PresentationView: React.FC<PresentationViewProps> = ({ slides, evidences }) => {
+export const PresentationView: React.FC<PresentationViewProps> = ({ slides, evidences, onOpenEvidence }) => {
   const [current, setCurrent] = useState<number>(0);
   const [showNotes, setShowNotes] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -370,18 +371,21 @@ export const PresentationView: React.FC<PresentationViewProps> = ({ slides, evid
                 const ev = evidenceLookup.get(refPath);
                 const ready = ev?.status === 'disponible';
                 return (
-                  <span
+                  <button
                     key={refPath}
-                    className={`inline-flex items-center gap-1.5 font-mono text-[11px] px-3 py-1 rounded-full border ${
+                    type="button"
+                    onClick={() => onOpenEvidence(refPath)}
+                    className={`inline-flex items-center gap-1.5 font-mono text-[11px] px-3 py-1 rounded-full border transition-all ${
                       ready
-                        ? 'border-emerald-200/60 bg-emerald-400/25 text-white font-semibold'
-                        : 'border-white/30 bg-slate-950/30 text-white/90'
+                        ? 'border-emerald-200/60 bg-emerald-400/25 text-white font-semibold hover:bg-emerald-400/35'
+                        : 'border-white/30 bg-slate-950/30 text-white/90 hover:bg-white/15'
                     }`}
+                    title={`Abrir ${refPath} en Galería de Evidencias`}
                   >
                     {ready ? <CheckCircle2 className="h-3 w-3 text-emerald-200" /> : <ImageIcon className="h-3 w-3 text-white/75" />}
                     {refPath.replace('evidencias/', '')}
                     <span className="text-[10px] opacity-80">{ready ? 'OK' : 'VM'}</span>
-                  </span>
+                  </button>
                 );
               })}
             </div>
